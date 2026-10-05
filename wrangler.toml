@@ -1,0 +1,7 @@
+name = "fleet-booking-studio"
+compatibility_date = "2024-09-23"
+pages_build_output_dir = "dist"
+
+# When deploying as Cloudflare Pages with Functions / Workers:
+# [env.production]
+# vars = { ENVIRONMENT = "production" }

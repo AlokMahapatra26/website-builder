@@ -13,34 +13,31 @@ Read this file first before making changes.
    - Do NOT launch slow background browser subagents or heavy headless browser tasks unless the user explicitly requests browser verification.
 
 2. **Keep Responses Concise**:
-   - Avoid long repetitive summaries of code changes.
    - State what was changed, which files were touched (with markdown links), and how to verify.
 
 ---
 
-## 🏗️ Repository Architecture
+## 🏗️ Repository Architecture (Vite + React + TypeScript + Cloudflare)
 
-| File | Purpose | Key Responsibilities |
+| File / Folder | Purpose | Key Responsibilities |
 |---|---|---|
-| [`admin.html`](file:///home/alok/Dev/travel/admin.html) | Studio UI | Multi-widget page stack builder, form panes, live iPhone 16 Pro preview frame |
-| [`js/admin.js`](file:///home/alok/Dev/travel/js/admin.js) | Studio Controller | Universal event delegation on `#clientForm`, `buildConfigObject()`, `syncLivePreview()`, direct DOM iframe sync |
-| [`css/admin.css`](file:///home/alok/Dev/travel/css/admin.css) | Studio Styles | Minimalist forms, widget stack cards, segmented pill controls, custom sliders |
-| [`css/admin-preview.css`](file:///home/alok/Dev/travel/css/admin-preview.css) | Device Mockup | iPhone 16 Pro chassis, Dynamic Island, status bar, home indicator |
-| [`index.html`](file:///home/alok/Dev/travel/index.html) | Customer App & Preview | White-label landing page, also loaded inside the Admin preview iframe |
-| [`js/app.js`](file:///home/alok/Dev/travel/js/app.js) | Customer Controller | `applyConfig(cfg)` method, live preview receiver, section mounting, WhatsApp dispatch |
-| [`css/tokens.css`](file:///home/alok/Dev/travel/css/tokens.css) | Design Tokens | Dynamic `--theme-*` CSS variables (primary, bg, text, radii, logo-radius) |
-| [`css/components.css`](file:///home/alok/Dev/travel/css/components.css) | Customer Components | Reusable cards, hero profile, animated logo ring, quick action buttons, tour cards |
-| [`server.js`](file:///home/alok/Dev/travel/server.js) | Backend Server | MongoDB Atlas integration, no-cache dev headers, automatic SSE Live Reload (`/__livereload`) |
-| [`service-worker.js`](file:///home/alok/Dev/travel/service-worker.js) | PWA Offline Cache | Production-only caching. Completely bypassed on localhost/127.0.0.1 and `preview=` frames |
+| [`src/App.tsx`](file:///home/alok/Dev/travel/src/App.tsx) | Studio Shell | 3-Column SaaS Layout (Left Sidebar, Middle Device Canvas, Right Inspector) |
+| [`src/store/useBuilderStore.ts`](file:///home/alok/Dev/travel/src/store/useBuilderStore.ts) | State Engine | Zustand reactive state: widget stack, theme, brand, active widget, device mode |
+| [`src/types/config.ts`](file:///home/alok/Dev/travel/src/types/config.ts) | Schema & Types | Strict TypeScript interfaces for config, themes, rides, vehicles, slides |
+| [`src/components/builder/TopNavbar.tsx`](file:///home/alok/Dev/travel/src/components/builder/TopNavbar.tsx) | Header Bar | Device mode toggles (Phone, Tablet, Desktop), Zoom, Reset, Export HTML, Deploy |
+| [`src/components/builder/LeftSidebar.tsx`](file:///home/alok/Dev/travel/src/components/builder/LeftSidebar.tsx) | Builder Controls | Sortable widget stack (`@dnd-kit`), Theme/Brand/Contact property tabs, Clear Canvas |
+| [`src/components/builder/ComponentLibraryModal.tsx`](file:///home/alok/Dev/travel/src/components/builder/ComponentLibraryModal.tsx) | Library Modal | Spacious component browser with big search bar, category filters, and rich icons |
+| [`src/components/builder/RightInspector.tsx`](file:///home/alok/Dev/travel/src/components/builder/RightInspector.tsx) | Inspector | Contextual property editor for selected widget (Hero, Slider, Booking, etc.) |
+| [`src/components/preview/DeviceFrame.tsx`](file:///home/alok/Dev/travel/src/components/preview/DeviceFrame.tsx) | Chassis Mockup | iPhone 16 Pro, iPad tablet, and laptop desktop responsive frames |
+| [`src/components/preview/CustomerSite.tsx`](file:///home/alok/Dev/travel/src/components/preview/CustomerSite.tsx) | Live Preview | Instant real-time rendering of all active widgets (0ms latency) |
+| [`src/components/widgets/`](file:///home/alok/Dev/travel/src/components/widgets/) | Widget Modules | Individual modular widgets (`HeroHeader`, `TaxiBooking`, `HeroSlider`, etc.) |
+| [`functions/api/config.ts`](file:///home/alok/Dev/travel/functions/api/config.ts) | Cloudflare API | Serverless Cloudflare Pages Function for config save/load |
+| [`_archive_legacy/`](file:///home/alok/Dev/travel/_archive_legacy/) | Legacy Archive | Safely preserved copies of old vanilla HTML/Node files (do not edit) |
 
 ---
 
-## 🔄 How the Live Preview Synchronization Works
+## 🚀 Development & Deployment
 
-1. Any input inside `#clientForm` in [`admin.html`](file:///home/alok/Dev/travel/admin.html) automatically triggers `syncLivePreview()` via universal event delegation in [`js/admin.js`](file:///home/alok/Dev/travel/js/admin.js).
-2. `syncLivePreview()`:
-   - Compiles current settings via `buildConfigObject()`.
-   - Calls `applyConfigPreview(configObj)` directly on the preview iframe window.
-   - Dispatches `postMessage({ type: 'APPLY_CONFIG_PREVIEW', config: configObj })` as IPC fallback.
-   - Directly mutates critical real-time CSS/DOM properties on `previewIframe.contentDocument` for 0ms instantaneous feedback.
-3. In [`server.js`](file:///home/alok/Dev/travel/server.js), changes to `.html`, `.css`, or `.js` trigger SSE live-reload notifications to all connected browser tabs automatically.
+- **Dev Server**: `npm run dev` (Vite on `http://localhost:5173/`)
+- **Build**: `npm run build` (`tsc && vite build`)
+- **Cloudflare Deploy**: `npm run deploy` (`wrangler pages deploy dist`)

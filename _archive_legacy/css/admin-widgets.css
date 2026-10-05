@@ -4,6 +4,16 @@
    Clicking any widget in the sidebar reveals only that widget's input fields.
    ========================================================================== */
 
+:root {
+  --studio-panel-width: 380px;
+}
+
+@media (max-width: 1440px) {
+  :root {
+    --studio-panel-width: 350px;
+  }
+}
+
 /* --- STUDIO APP SHELL & PROPER APPLICATION SIDEBAR --- */
 .studio-app-shell {
   display: flex;
@@ -13,7 +23,9 @@
 }
 
 .studio-sidebar {
-  width: 320px;
+  width: var(--studio-panel-width);
+  min-width: var(--studio-panel-width);
+  max-width: var(--studio-panel-width);
   flex-shrink: 0;
   background: #FFFFFF;
   border-right: 1px solid var(--card-border);
@@ -334,14 +346,24 @@
   margin: 0;
   padding: 24px 28px 64px;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 390px;
+  grid-template-columns: minmax(0, 1fr) var(--studio-panel-width);
   gap: 28px;
   align-items: start;
 }
 
-@media (max-width: 1240px) {
+/* Ensure editor card form rows stack cleanly inside right inspector panel */
+.editor-card .form-row {
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+.editor-card .editor-footer-left {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+@media (max-width: 1440px) {
   .studio-app-shell .dashboard-container {
-    grid-template-columns: minmax(0, 1fr) 350px;
     gap: 20px;
     padding: 20px 20px 48px;
   }
@@ -353,6 +375,8 @@
   }
   .studio-sidebar {
     width: 100%;
+    min-width: 0;
+    max-width: none;
     height: auto;
     position: static;
     border-right: none;

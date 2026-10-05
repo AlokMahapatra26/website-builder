@@ -239,13 +239,13 @@ header {
 /* Main Grid Layout */
 .dashboard-container {
   flex: 1;
-  max-width: 1480px;
+  max-width: none;
   width: 100%;
   margin: 0 auto;
-  padding: 24px 32px 64px;
+  padding: 24px 28px 64px;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 420px;
-  gap: 36px;
+  grid-template-columns: minmax(0, 1fr) var(--studio-panel-width, 380px);
+  gap: 28px;
   align-items: start;
 }
 
@@ -270,13 +270,14 @@ header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 16px 24px;
+  padding: 12px 14px;
   border-bottom: 1px solid #F0F0F3;
   background: #FFFFFF;
 }
 
 .nav-tabs {
-  display: inline-flex;
+  display: flex;
+  width: 100%;
   align-items: center;
   background: #F4F4F5;
   padding: 3px;
@@ -286,14 +287,16 @@ header {
 }
 
 .tab-link {
+  flex: 1;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 4px;
   background: transparent;
   border: none;
-  padding: 6px 14px;
+  padding: 6px 6px;
   font-family: inherit;
-  font-size: 0.82rem;
+  font-size: 0.76rem;
   font-weight: 500;
   color: #71717A;
   cursor: pointer;
@@ -301,6 +304,7 @@ header {
   transition: all 0.15s cubic-bezier(0.16, 1, 0.3, 1);
   position: relative;
   outline: none !important;
+  white-space: nowrap;
 }
 
 .tab-link:focus,

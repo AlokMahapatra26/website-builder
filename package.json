@@ -4,12 +4,10 @@
   "description": "White-Label Travel & Taxi Portal",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js",
-    "dev": "node --watch server.js",
-    "validate": "node scripts/validate-configs.js",
-    "test": "node scripts/test-widget-toggle.js && node scripts/test-export-zip.js && node scripts/test-no-flash.js",
-    "test:export": "node scripts/test-export-zip.js",
-    "test:flash": "node scripts/test-no-flash.js"
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "deploy": "wrangler pages deploy dist"
   },
   "keywords": [
     "taxi",
@@ -19,8 +17,28 @@
   "author": "Davlabs",
   "license": "ISC",
   "dependencies": {
+    "@dnd-kit/core": "^6.3.1",
+    "@dnd-kit/sortable": "^10.0.0",
+    "@dnd-kit/utilities": "^3.2.2",
+    "clsx": "^2.1.1",
     "dotenv": "^18.0.4",
     "jszip": "^3.10.2",
-    "mongodb": "^7.7.0"
+    "lucide-react": "^1.52.0",
+    "mongodb": "^7.7.0",
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0",
+    "tailwind-merge": "^3.7.0",
+    "zustand": "^5.0.15"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.3",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.1.1",
+    "autoprefixer": "^10.6.1",
+    "postcss": "^8.5.28",
+    "tailwindcss": "^4.3.3",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.2"
   }
 }

@@ -1598,6 +1598,35 @@
     });
   }
 
+  // Device Switcher (Phone / Tablet / Laptop)
+  const deviceSwitcher = document.getElementById('deviceSwitcher');
+  const previewMockupWrapper = document.getElementById('previewMockupWrapper');
+  const previewDeviceName = document.getElementById('previewDeviceName');
+
+  if (deviceSwitcher && previewMockupWrapper) {
+    const deviceButtons = deviceSwitcher.querySelectorAll('.btn-device-switch');
+    deviceButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const device = btn.dataset.device;
+        deviceButtons.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+
+        previewMockupWrapper.classList.remove('device-phone', 'device-tablet', 'device-laptop');
+        previewMockupWrapper.classList.add(`device-${device}`);
+
+        if (previewDeviceName) {
+          if (device === 'tablet') {
+            previewDeviceName.textContent = 'iPad Tablet (768px)';
+          } else if (device === 'laptop') {
+            previewDeviceName.textContent = 'Laptop (1024px)';
+          } else {
+            previewDeviceName.textContent = 'iPhone 16 Pro';
+          }
+        }
+      });
+    });
+  }
+
   // Load saved clients count immediately
   loadClientsList();
 

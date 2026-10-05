@@ -1,0 +1,106 @@
+import React from 'react';
+import { AppConfig, WidgetInstance } from '../../types/config';
+import { HeroHeader } from '../widgets/HeroHeader';
+import { QuickActions } from '../widgets/QuickActions';
+import { HeroSlider } from '../widgets/HeroSlider';
+import { TaxiBooking } from '../widgets/TaxiBooking';
+import { TravelBooking } from '../widgets/TravelBooking';
+import { GoogleReviews } from '../widgets/GoogleReviews';
+import { GalleryWidget } from '../widgets/GalleryWidget';
+import { SocialLinksWidget } from '../widgets/SocialLinksWidget';
+import { TeamContactsWidget } from '../widgets/TeamContactsWidget';
+import { PwaInstallWidget } from '../widgets/PwaInstallWidget';
+import { FooterWidget } from '../widgets/FooterWidget';
+import { NavbarWidget } from '../widgets/NavbarWidget';
+
+interface CustomerSiteProps {
+  config: AppConfig;
+}
+
+export const CustomerSite: React.FC<CustomerSiteProps> = ({ config }) => {
+  const { brand, contact, heroSlider, gallery, team, agencyBranding, activeWidgets } = config;
+  const { theme } = brand;
+
+  const renderWidget = (widget: WidgetInstance) => {
+    if (!widget.enabled) return null;
+
+    switch (widget.type) {
+      case 'navbar':
+        return (
+          <NavbarWidget
+            key={widget.id}
+            brand={brand}
+            contact={contact}
+            navbar={config.navbar}
+            theme={theme}
+          />
+        );
+      case 'hero-header':
+        return <HeroHeader key={widget.id} brand={brand} />;
+      case 'quick-actions':
+        return <QuickActions key={widget.id} contact={contact} theme={theme} />;
+      case 'hero-slider':
+        return <HeroSlider key={widget.id} slider={heroSlider} theme={theme} whatsappPhone={contact.whatsappPhone} />;
+      case 'taxi-booking':
+        return <TaxiBooking key={widget.id} config={config} />;
+      case 'travel-booking':
+        return <TravelBooking key={widget.id} config={config} />;
+      case 'google-reviews':
+        return <GoogleReviews key={widget.id} theme={theme} reviewUrl={contact.googleMapsUrl} />;
+      case 'gallery':
+        return <GalleryWidget key={widget.id} gallery={gallery} theme={theme} />;
+      case 'social-links':
+        return <SocialLinksWidget key={widget.id} socialLinks={config.socialLinks} theme={theme} />;
+      case 'team-contacts':
+        return <TeamContactsWidget key={widget.id} team={team} theme={theme} />;
+      case 'pwa-install':
+        return <PwaInstallWidget key={widget.id} brandName={brand.name} theme={theme} />;
+      case 'footer':
+        return <FooterWidget key={widget.id} agency={agencyBranding} contact={contact} theme={theme} />;
+      default:
+        return null;
+    }
+  };
+
+  const enabledWidgets = activeWidgets.filter((w) => w.enabled);
+
+  return (
+    <div
+      className="min-h-full w-full flex flex-col transition-colors duration-300 relative select-none font-sans"
+      style={{
+        backgroundColor: theme.background || '#f8fafc',
+        color: theme.text || '#0f172a',
+      }}
+    >
+      {/* Subtle soft top radial gradient for depth */}
+      <div
+        className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-96 pointer-events-none opacity-40"
+        style={{
+          background: `radial-gradient(circle at 50% 0%, ${theme.primary}12, transparent 70%)`,
+        }}
+      />
+
+      {enabledWidgets.length === 0 ? (
+        <div className="flex-1 flex flex-col items-center justify-center p-8 text-center my-auto z-10">
+          <div className="w-14 h-14 rounded-2xl bg-white border border-slate-200/90 shadow-2xs flex items-center justify-center mb-3">
+            <svg className="w-6 h-6 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <rect width="18" height="18" x="3" y="3" rx="2" ry="2"/>
+              <line x1="12" x2="12" y1="8" y2="16"/>
+              <line x1="8" x2="16" y1="12" y2="12"/>
+            </svg>
+          </div>
+          <h3 className="text-sm font-bold text-slate-900 mb-1">Canvas is Clear</h3>
+          <p className="text-xs text-slate-500 max-w-[240px] leading-relaxed">
+            No sections on page. Click <strong className="text-slate-800">&quot;+ Add&quot;</strong> in the left sidebar to add Hero, Booking, or Sliders.
+          </p>
+        </div>
+      ) : (
+        /* Render active widgets in their exact custom order */
+        <div className="w-full flex-1 flex flex-col relative z-10">
+          {activeWidgets.map(renderWidget)}
+        </div>
+      )}
+    </div>
+  );
+};
+

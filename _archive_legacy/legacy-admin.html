@@ -1,0 +1,1424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin Dashboard — Page Builder</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+
+  <!-- Master Auth Lock Screen -->
+  <div id="authOverlay" class="auth-overlay">
+    <div class="auth-card">
+      <div class="auth-icon-wrap">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+        </svg>
+      </div>
+      <h1 class="auth-title">Admin Access</h1>
+      <p class="auth-subtitle">Enter master password to access Page Builder</p>
+
+      <form id="authForm" class="auth-form" onsubmit="return false;">
+        <div class="auth-input-group">
+          <input type="password" id="adminPasswordInput" class="form-control auth-input" placeholder="Enter password" autofocus autocomplete="current-password">
+          <button type="button" id="btnTogglePassword" class="auth-eye-btn" title="Show / Hide Password">
+            <svg id="eyeIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+        <div id="authErrorMsg" class="auth-error" style="display: none;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          <span>Incorrect password. Please try again.</span>
+        </div>
+        <button type="submit" id="btnUnlock" class="btn btn-primary auth-submit-btn">
+          <span>Unlock Dashboard</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      </form>
+
+      <div class="auth-footer">
+        <span>Protected by Davlabs</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Navigation -->
+  <header>
+    <a href="index.html" class="brand-wrap">
+      <div class="brand-mark">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
+      </div>
+      <div class="brand-title">Page Builder</div>
+      <span class="brand-tag">Admin</span>
+    </a>
+    <div class="header-actions">
+      <a href="index.html" target="_blank" class="btn btn-secondary" id="btnPreviewPortal">
+        <span>Preview Customer Portal</span>
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+      </a>
+      <button type="button" id="btnLogout" class="btn btn-secondary" title="Lock Admin Portal">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        <span>Lock</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Studio App Shell with Dedicated Application Sidebar -->
+  <div class="studio-app-shell">
+
+    <!-- 1. DEDICATED APPLICATION SIDEBAR (Outside Component Container) -->
+    <aside class="studio-sidebar" id="studioSidebar">
+
+      <!-- Top Header & Presets -->
+      <div class="sidebar-top-section">
+        <div class="sidebar-brand-row">
+          <div class="sidebar-title-wrap">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
+            <span class="sidebar-title">Components</span>
+          </div>
+          <span class="sidebar-count-badge" id="widgetCountBadge">0</span>
+        </div>
+
+        <!-- Template Selection Dropdown -->
+        <div class="sidebar-template-selector">
+          <label class="preset-label" for="selectTemplatePreset">Template:</label>
+          <div class="template-select-wrap">
+            <select id="selectTemplatePreset" class="sidebar-template-select">
+              <option value="clear" selected>Custom / Blank</option>
+              <option value="taxi">Taxi Template</option>
+              <option value="travel">Travel Template</option>
+              <option value="hybrid">Hybrid Template</option>
+            </select>
+            <svg class="select-caret-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- ADD COMPONENTS CATALOG (Dedicated Left Sidebar) -->
+      <div class="sidebar-catalog-block">
+        <div class="sidebar-search-box">
+          <div class="search-input-wrap">
+            <svg class="search-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            <input type="text" id="widgetLibrarySearch" class="library-search-input" placeholder="Search components..." autocomplete="off">
+          </div>
+          <div class="category-pills-row" id="libraryCategoryPills">
+            <button type="button" class="btn-category-pill active" data-cat="all">All</button>
+            <button type="button" class="btn-category-pill" data-cat="core">Core</button>
+            <button type="button" class="btn-category-pill" data-cat="booking">Booking</button>
+            <button type="button" class="btn-category-pill" data-cat="media">Media</button>
+            <button type="button" class="btn-category-pill" data-cat="social">Social</button>
+            <button type="button" class="btn-category-pill" data-cat="utility">Utility</button>
+          </div>
+        </div>
+
+        <!-- Vertical Widget List -->
+        <div class="widget-catalog-list" id="widgetCatalogGrid"></div>
+      </div>
+
+    </aside>
+
+    <!-- 2. MAIN DASHBOARD CONTENT AREA -->
+    <main class="dashboard-container">
+
+      <!-- Middle Live Phone/Tablet/Laptop Preview Column -->
+      <aside class="preview-column">
+        <div class="device-preview-header">
+          <div class="device-info">
+            <span class="device-name" id="previewDeviceName">iPhone 16 Pro</span>
+            <span class="sync-badge"><span class="pulse-dot"></span> Live Sync</span>
+          </div>
+
+          <!-- Segmented Device Switcher (Phone, Tablet, Laptop) -->
+          <div class="device-segmented-control" id="deviceSwitcher">
+            <button type="button" class="btn-device-switch active" data-device="phone" title="Phone view (iPhone 16 Pro)">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></svg>
+              <span>Phone</span>
+            </button>
+            <button type="button" class="btn-device-switch" data-device="tablet" title="Tablet view (iPad)">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><line x1="12" x2="12.01" y1="17" y2="17"/></svg>
+              <span>Tablet</span>
+            </button>
+            <button type="button" class="btn-device-switch" data-device="laptop" title="Laptop / Desktop view">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="12" x="3" y="4" rx="2" ry="2"/><line x1="2" x2="22" y1="20" y2="20"/></svg>
+              <span>Laptop</span>
+            </button>
+          </div>
+
+          <div class="device-actions">
+            <button type="button" id="btnExportZipPreview" class="icon-tool-btn" title="Export Website as ZIP to host anywhere">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+            </button>
+            <button type="button" id="btnReloadPreview" class="icon-tool-btn" title="Reload Preview">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M23 4v6h-6"></path><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+            </button>
+            <a id="btnExternalPreview" href="index.html" target="_blank" class="icon-tool-btn" title="Open in New Window">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+            </a>
+          </div>
+        </div>
+
+        <div class="phone-mockup-wrapper device-phone" id="previewMockupWrapper">
+          <!-- Authentic Dynamic Island -->
+          <div class="dynamic-island">
+            <span class="camera-lens"></span>
+            <span class="speaker-sensor"></span>
+          </div>
+          <iframe id="previewIframe" class="phone-screen" src="index.html?preview=empty&_t=1"></iframe>
+          <!-- iOS Home Indicator -->
+          <div class="home-indicator"></div>
+        </div>
+      </aside>
+
+      <!-- RIGHT CONTAINER (Editor Card with Page Stack & Component Settings) -->
+      <section class="editor-card">
+        <div class="editor-tabs-bar">
+          <div class="nav-tabs">
+            <button type="button" class="tab-link active" id="tabCreate">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align:-1.5px; margin-right:4px;"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+              <span>Create New Client</span>
+            </button>
+            <button type="button" class="tab-link" id="tabTheme">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align:-1.5px; margin-right:4px;"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
+              <span>Theme &amp; Colors</span>
+            </button>
+            <button type="button" class="tab-link" id="tabList">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="vertical-align:-1.5px; margin-right:4px;"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              <span>Saved Clients</span>
+              <span class="clients-badge-pill" id="clientsCount">0</span>
+            </button>
+          </div>
+          <button type="button" id="btnCancelEdit" class="btn btn-secondary btn-sm" style="display:none;">+ New Client</button>
+        </div>
+
+        <!-- CREATE FORM -->
+        <div class="tab-content" id="createSection">
+          <form id="clientForm" onsubmit="return false;">
+
+            <!-- PAGE STACK (In Main Middle Container - Hidden when 0 components) -->
+            <div class="page-stack-box" id="pageStackBox" style="display: none;">
+              <div class="page-stack-box-header">
+                <div class="page-stack-title-wrap">
+                  <span class="page-stack-title">Page Stack</span>
+                  <span class="stack-status-label" id="stackCountLabel">0 active</span>
+                </div>
+                <span class="page-stack-subtext">Click component to configure settings</span>
+              </div>
+              <div class="widget-stack-list" id="widgetStackList"></div>
+            </div>
+
+            <!-- COMPONENT SETTINGS PROPERTIES PANE -->
+            <div class="studio-properties-pane" id="studioPropertiesPane">
+
+              <!-- Empty Canvas Welcome Screen (Shown when 0 widgets are in stack) -->
+              <div class="empty-pane-state" id="emptyPaneState">
+                <div class="empty-pane-icon">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect width="18" height="18" x="3" y="3" rx="3"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
+                </div>
+                <h3 class="empty-pane-title">Start Building Your Page</h3>
+                <p class="empty-pane-sub">Choose components from the library on the left, or launch instantly with a starter preset:</p>
+                <div class="empty-pane-actions">
+                  <button type="button" class="btn-starter-pill" id="btnLoadTaxiQuick">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></svg>
+                    <span>Taxi Service</span>
+                  </button>
+                  <button type="button" class="btn-starter-pill" id="btnLoadTravelQuick">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+                    <span>Travel Agency</span>
+                  </button>
+                  <button type="button" class="btn-starter-pill" id="btnLoadHybridQuick">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+                    <span>Hybrid Fleet</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Selected Widget Banner Header (Shown when a widget is selected) -->
+              <div class="pane-header" id="paneHeader" style="display: none;">
+                <div class="pane-header-left">
+                  <div class="pane-icon-box" id="paneHeaderIcon"></div>
+                  <div>
+                    <div class="pane-title-row">
+                      <h3 class="pane-title" id="paneHeaderTitle">Brand Hero Header</h3>
+                      <span class="pane-badge" id="paneHeaderBadge">Core</span>
+                    </div>
+                    <p class="pane-desc" id="paneHeaderDesc">Company logo, verified partner badge, name, tagline &amp; city</p>
+                  </div>
+                </div>
+                <div class="pane-header-right">
+                  <label class="pane-visibility-toggle" title="Show or hide this widget on the customer page">
+                    <input type="checkbox" id="paneVisibilityCheckbox" checked>
+                    <span class="toggle-slider"></span>
+                    <span class="toggle-label" id="paneVisibilityText">Visible on Page</span>
+                  </label>
+                  <button type="button" class="btn-remove-active" id="btnRemoveActiveWidget" title="Remove this widget from page stack">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                    <span>Remove</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Discrete Widget Form Panes (ONLY the selected one is displayed) -->
+              <div class="pane-body" id="paneBody" style="display: none;">
+
+                <!-- 1. HERO HEADER WIDGET PANE -->
+                <div class="widget-form-pane" id="pane-hero-header" data-widget-type="hero-header">
+                  <!-- Logo Upload Card -->
+                  <div class="logo-uploader-card">
+                    <div class="logo-uploader-top">
+                      <div class="logo-avatar-wrap" id="logoAvatarWrap">
+                        <img id="logoPreviewImg" src="assets/logo-taxi.svg" alt="Company Logo Preview">
+                      </div>
+                      <div class="logo-meta">
+                        <div class="logo-label">Business Logo</div>
+                        <div class="logo-subtext">Upload PNG, JPG, SVG, or WEBP (Square recommended)</div>
+                        <div class="logo-btn-row">
+                          <label for="inputLogoFile" class="btn btn-secondary btn-sm">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                            <span>Upload Logo</span>
+                          </label>
+                          <input type="file" id="inputLogoFile" accept="image/*" style="display:none;">
+                          <button type="button" id="btnResetLogo" class="btn-text-muted" style="display:none;">Remove Custom Logo</button>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- Shape & Radius Controls -->
+                    <div class="logo-shape-controls">
+                      <div class="logo-shape-row">
+                        <span class="logo-shape-label">
+                          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"></path></svg>
+                          <span>Shape Preset</span>
+                        </span>
+                        <div class="logo-shape-pill-group" role="radiogroup" aria-label="Logo Shape Presets">
+                          <button type="button" class="btn-shape-pill" data-shape="square" data-radius="0" title="Square (0% radius)">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="0"></rect></svg>
+                            <span>Square</span>
+                          </button>
+                          <button type="button" class="btn-shape-pill" data-shape="rounded" data-radius="18" title="Rounded / Smooth (18% radius)">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="5"></rect></svg>
+                            <span>Rounded</span>
+                          </button>
+                          <button type="button" class="btn-shape-pill active" data-shape="circle" data-radius="50" title="Circle (50% radius)">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"></circle></svg>
+                            <span>Circle</span>
+                          </button>
+                        </div>
+                      </div>
+
+                      <div class="logo-radius-row">
+                        <div class="logo-radius-header">
+                          <label for="inputLogoRadius" class="logo-shape-label">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a10 10 0 0 1 10 10"></path></svg>
+                            <span>Border Radius</span>
+                          </label>
+                          <span class="logo-radius-badge" id="logoRadiusBadge">50%</span>
+                        </div>
+                        <div class="logo-slider-track-wrap">
+                          <span class="slider-bound-label">0%</span>
+                          <input type="range" id="inputLogoRadius" min="0" max="50" value="50" step="1" class="logo-radius-range" aria-label="Logo border radius slider">
+                          <span class="slider-bound-label">50%</span>
+                        </div>
+                      </div>
+
+                      <div class="logo-glow-row">
+                        <span class="logo-shape-label">
+                          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
+                          <span>Animated Glow Halo</span>
+                        </span>
+                        <label class="glow-switch-wrap">
+                          <input type="checkbox" id="checkLogoGlow" checked>
+                          <span class="glow-slider-pill"></span>
+                          <span class="glow-label-text" id="logoGlowStateText">Enabled</span>
+                        </label>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="form-row">
+                    <div class="form-group">
+                      <label class="form-label" for="inputBusinessName">Business Name *</label>
+                      <input type="text" id="inputBusinessName" class="form-control" placeholder="e.g. Raj Travels" required>
+                    </div>
+
+                    <div class="form-group">
+                      <label class="form-label" for="inputSlug">URL Identifier (Slug) *</label>
+                      <input type="text" id="inputSlug" class="form-control" placeholder="e.g. raj-travels" required>
+                      <span class="form-hint">URL: /?client=<strong id="slugHint">raj-travels</strong></span>
+                    </div>
+                  </div>
+
+                  <div class="form-row">
+                    <div class="form-group full-row">
+                      <label class="form-label" for="inputTagline">Tagline</label>
+                      <input type="text" id="inputTagline" class="form-control" value="Reliable rides for local, airport and outstation travel.">
+                    </div>
+                  </div>
+
+                  <div class="form-row">
+                    <div class="form-group">
+                      <label class="form-label" for="inputCity">City &amp; State *</label>
+                      <input type="text" id="inputCity" class="form-control" placeholder="e.g. Ahmedabad, Gujarat" required>
+                    </div>
+
+                    <div class="form-group">
+                      <label class="form-label" for="inputBadge">Header Badge</label>
+                      <input type="text" id="inputBadge" class="form-control" value="24/7 Verified Taxi Partner">
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 2. QUICK ACTIONS WIDGET PANE -->
+                <div class="widget-form-pane" id="pane-quick-actions" data-widget-type="quick-actions">
+                  <div class="form-row">
+                    <div class="form-group">
+                      <label class="form-label" for="inputWhatsapp">WhatsApp Number *</label>
+                      <input type="text" id="inputWhatsapp" class="form-control" placeholder="e.g. 919876543210" required>
+                      <span class="form-hint">Passenger bookings send directly to this number</span>
+                    </div>
+
+                    <div class="form-group">
+                      <label class="form-label" for="inputPhone">Calling Number *</label>
+                      <input type="text" id="inputPhone" class="form-control" placeholder="e.g. +91 987 654 3210" required>
+                    </div>
+                  </div>
+
+                  <div class="form-row">
+                    <div class="form-group">
+                      <label class="form-label" for="inputAltPhone">Alternate Phone (Optional)</label>
+                      <input type="text" id="inputAltPhone" class="form-control" placeholder="+91 987 654 3211">
+                    </div>
+
+                    <div class="form-group">
+                      <label class="form-label" for="inputMaps">Google Maps Location Link</label>
+                      <input type="text" id="inputMaps" class="form-control" placeholder="https://maps.app.goo.gl/...">
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 3. TAXI BOOKING WIDGET PANE -->
+                <div class="widget-form-pane" id="pane-taxi-booking" data-widget-type="taxi-booking">
+                  <div class="vehicle-section-header">
+                    <div class="section-eyebrow" style="margin-bottom: 0;">Vehicle Fleet Offered</div>
+                    <button type="button" id="btnToggleAddVehicle" class="btn-text-action" title="Add a custom vehicle model">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                      <span>Add Vehicle</span>
+                    </button>
+                  </div>
+
+                  <div class="vehicle-chips" id="vehiclesSelector">
+                    <label class="vehicle-badge-label" data-id="sedan" data-name="Sedan (Dzire / Etios)" data-capacity="4 Seater">
+                      <input type="checkbox" value="sedan" checked>
+                      <span class="veh-label-text">Sedan (Dzire)</span>
+                    </label>
+                    <label class="vehicle-badge-label" data-id="ertiga" data-name="Maruti Ertiga" data-capacity="6 Seater">
+                      <input type="checkbox" value="ertiga" checked>
+                      <span class="veh-label-text">Maruti Ertiga</span>
+                    </label>
+                    <label class="vehicle-badge-label" data-id="innova" data-name="Toyota Innova" data-capacity="7 Seater">
+                      <input type="checkbox" value="innova" checked>
+                      <span class="veh-label-text">Toyota Innova</span>
+                    </label>
+                    <label class="vehicle-badge-label" data-id="crysta" data-name="Innova Crysta" data-capacity="7 Seater">
+                      <input type="checkbox" value="crysta" checked>
+                      <span class="veh-label-text">Innova Crysta</span>
+                    </label>
+                    <label class="vehicle-badge-label" data-id="urbania" data-name="Force Urbania" data-capacity="12-17 Seater">
+                      <input type="checkbox" value="urbania">
+                      <span class="veh-label-text">Force Urbania</span>
+                    </label>
+                    <label class="vehicle-badge-label" data-id="tempo" data-name="Tempo Traveller" data-capacity="12-20 Seater">
+                      <input type="checkbox" value="tempo">
+                      <span class="veh-label-text">Tempo Traveller</span>
+                    </label>
+                    
+                    <button type="button" id="btnAddVehicleChipBtn" class="vehicle-badge-add-btn" title="Add another car model">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                      <span>Add Vehicle</span>
+                    </button>
+                  </div>
+
+                  <!-- Expandable Add Vehicle Drawer -->
+                  <div id="addVehiclePanel" class="add-vehicle-panel" style="display: none;">
+                    <div class="add-vehicle-title">Add Vehicle to Fleet</div>
+                    <div class="add-vehicle-form-row">
+                      <div class="form-group" style="flex: 2; min-width: 180px; margin-bottom: 0;">
+                        <label class="form-label" for="newVehModel" style="font-size: 0.73rem;">Vehicle Name *</label>
+                        <input type="text" id="newVehModel" class="form-control" style="padding: 7px 10px; font-size: 0.82rem;" placeholder="e.g. Kia Carens, Honda City, Bolero">
+                      </div>
+                      <div class="form-group" style="flex: 1; min-width: 130px; margin-bottom: 0;">
+                        <label class="form-label" for="newVehCapacity" style="font-size: 0.73rem;">Capacity</label>
+                        <input type="text" id="newVehCapacity" class="form-control" style="padding: 7px 10px; font-size: 0.82rem;" placeholder="e.g. 6 Seater" list="capacityList">
+                        <datalist id="capacityList">
+                          <option value="4 Seater">
+                          <option value="6 Seater">
+                          <option value="7 Seater">
+                          <option value="8 Seater">
+                          <option value="12 Seater">
+                          <option value="17+ Seater">
+                        </datalist>
+                      </div>
+                      <div class="add-vehicle-buttons">
+                        <button type="button" id="btnConfirmAddVehicle" class="btn btn-primary" style="padding: 7px 14px; font-size: 0.82rem;">
+                          <span>Add to Fleet</span>
+                        </button>
+                        <button type="button" id="btnCancelAddVehicle" class="btn btn-secondary" style="padding: 7px 12px; font-size: 0.82rem;">
+                          <span>Cancel</span>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- HERO IMAGE SLIDER WIDGET PANE (Configurable A to Z) -->
+                <div class="widget-form-pane" id="pane-hero-slider" data-widget-type="hero-slider">
+                  
+                  <!-- Section Headline / Subtitle (Optional) -->
+                  <div class="form-row">
+                    <div class="form-group half-col">
+                      <label class="form-label" for="inputSliderTitle">Section Title (Optional)</label>
+                      <input type="text" id="inputSliderTitle" class="form-control" placeholder="e.g. Featured Highlights, Top Tours">
+                      <span class="form-hint">Leave blank to show slider as full hero.</span>
+                    </div>
+                    <div class="form-group half-col">
+                      <label class="form-label" for="inputSliderSubtitle">Section Subtitle (Optional)</label>
+                      <input type="text" id="inputSliderSubtitle" class="form-control" placeholder="e.g. Best experiences tailored for you">
+                      <span class="form-hint">Secondary helper caption.</span>
+                    </div>
+                  </div>
+
+                  <!-- A to Z Slider Visual Settings Card -->
+                  <div class="slider-settings-card">
+                    <div class="slider-settings-header">
+                      <span class="slider-settings-title">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                        <span>Slider Engine &amp; Display Controls</span>
+                      </span>
+                    </div>
+
+                    <div class="slider-settings-grid">
+                      <!-- AutoPlay & Speed -->
+                      <div class="slider-setting-item">
+                        <label class="form-label" style="margin-bottom:6px;">Auto Slide</label>
+                        <div style="display:flex; align-items:center; gap:8px;">
+                          <input type="checkbox" id="checkSliderAutoPlay" checked class="form-checkbox" style="width:16px; height:16px; cursor:pointer;">
+                          <label for="checkSliderAutoPlay" id="sliderAutoPlayLabel" style="font-size:0.78rem; font-weight:600; color:#27272A; cursor:pointer;">Enabled (Auto Advance)</label>
+                        </div>
+                      </div>
+
+                      <div class="slider-setting-item">
+                        <label class="form-label" style="margin-bottom:6px;">Slide Interval</label>
+                        <div class="sass-segmented-row" id="sliderIntervalRow" style="padding:2px;">
+                          <button type="button" class="sass-seg-btn" data-interval="3">3s</button>
+                          <button type="button" class="sass-seg-btn active" data-interval="4">4s</button>
+                          <button type="button" class="sass-seg-btn" data-interval="5">5s</button>
+                          <button type="button" class="sass-seg-btn" data-interval="7">7s</button>
+                        </div>
+                      </div>
+
+                      <!-- Height Presets -->
+                      <div class="slider-setting-item">
+                        <label class="form-label" style="margin-bottom:6px;">Slider Height</label>
+                        <div class="sass-segmented-row" id="sliderHeightRow" style="padding:2px;">
+                          <button type="button" class="sass-seg-btn" data-height="compact">Compact (260px)</button>
+                          <button type="button" class="sass-seg-btn active" data-height="standard">Standard (340px)</button>
+                          <button type="button" class="sass-seg-btn" data-height="grand">Hero Grand (420px)</button>
+                        </div>
+                      </div>
+
+                      <!-- Transition Animation -->
+                      <div class="slider-setting-item">
+                        <label class="form-label" style="margin-bottom:6px;">Slide Animation</label>
+                        <div class="sass-segmented-row" id="sliderEffectRow" style="padding:2px;">
+                          <button type="button" class="sass-seg-btn active" data-effect="slide">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m9 18 6-6-6-6"/></svg>
+                            <span>Left-to-Right Slide</span>
+                          </button>
+                          <button type="button" class="sass-seg-btn" data-effect="fade">
+                            <span>Smooth Cross-Fade</span>
+                          </button>
+                        </div>
+                      </div>
+
+                      <!-- Text Contrast Backdrop -->
+                      <div class="slider-setting-item">
+                        <label class="form-label" style="margin-bottom:6px;">Text Overlay Contrast</label>
+                        <div class="sass-segmented-row" id="sliderOverlayRow" style="padding:2px;">
+                          <button type="button" class="sass-seg-btn active" data-overlay="gradient">Dark Gradient</button>
+                          <button type="button" class="sass-seg-btn" data-overlay="glass">Frosted Glass</button>
+                          <button type="button" class="sass-seg-btn" data-overlay="vignette">Cinematic</button>
+                          <button type="button" class="sass-seg-btn" data-overlay="minimal">Minimal</button>
+                        </div>
+                      </div>
+
+                      <!-- Navigation Elements & Layout -->
+                      <div class="slider-setting-item">
+                        <label class="form-label" style="margin-bottom:6px;">Navigation Controls</label>
+                        <div style="display:flex; gap:16px; align-items:center;">
+                          <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.78rem; color:#3F3F46; cursor:pointer;">
+                            <input type="checkbox" id="checkSliderArrows" checked style="cursor:pointer;">
+                            <span>Side Arrows</span>
+                          </label>
+                          <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.78rem; color:#3F3F46; cursor:pointer;">
+                            <input type="checkbox" id="checkSliderDots" checked style="cursor:pointer;">
+                            <span>Indicator Dots</span>
+                          </label>
+                        </div>
+                      </div>
+
+                      <!-- Card Edge / Border Radius -->
+                      <div class="slider-setting-item">
+                        <label class="form-label" style="margin-bottom:6px;">Edge Framing</label>
+                        <div class="sass-segmented-row" id="sliderRadiusRow" style="padding:2px;">
+                          <button type="button" class="sass-seg-btn active" data-radius="rounded">Rounded Card</button>
+                          <button type="button" class="sass-seg-btn" data-radius="full">Full Bleed (Edge-to-Edge)</button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Slides Management Section -->
+                  <div class="slider-slides-header-bar">
+                    <div style="display:flex; align-items:baseline; gap:8px;">
+                      <h4 style="font-size:0.84rem; font-weight:700; color:#18181B; margin:0;">Slides Deck</h4>
+                      <span class="badge" id="heroSliderCountBadge" style="font-size:0.7rem; background:#E4E4E7; color:#18181B;">3 slides</span>
+                    </div>
+                    <div style="display:flex; gap:8px;">
+                      <button type="button" id="btnLoadSampleSlides" class="btn btn-secondary btn-sm" style="font-size:0.75rem; padding:4px 10px;">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="margin-right:4px;"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 21h5v-5"/></svg>
+                        <span>Load Sample Slides</span>
+                      </button>
+                      <button type="button" id="btnToggleAddSlide" class="btn btn-primary btn-sm" style="font-size:0.75rem; padding:4px 12px;">
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-right:4px;"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                        <span>+ Add Slide</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- Add / Edit Slide Slideover/Panel (Hidden by default) -->
+                  <div class="slider-edit-panel" id="heroSliderAddPanel" style="display:none;">
+                    <div class="slider-edit-header">
+                      <strong id="slideFormTitle" style="font-size:0.84rem; color:#09090B;">Add New Slide</strong>
+                      <span style="font-size:0.72rem; color:#71717A;">Enter photo &amp; text overlay details</span>
+                    </div>
+
+                    <div class="slider-edit-body">
+                      <!-- Image Source -->
+                      <div class="form-group full-row">
+                        <label class="form-label" for="inputSlideImageUrl">Image URL or Local Upload</label>
+                        <div style="display:flex; gap:8px;">
+                          <input type="text" id="inputSlideImageUrl" class="form-control" placeholder="https://images.unsplash.com/... or paste link">
+                          <label class="btn btn-secondary btn-sm" for="inputSlideImageFile" style="cursor:pointer; white-space:nowrap; display:inline-flex; align-items:center; gap:4px; padding:6px 12px;">
+                            <input type="file" id="inputSlideImageFile" accept="image/*" style="display:none;">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                            <span>Browse File</span>
+                          </label>
+                        </div>
+                        <div style="margin-top:8px;">
+                          <img id="slideFormImgPreview" src="" alt="Slide Preview" style="display:none; max-height:120px; border-radius:6px; border:1px solid #E4E4E7; object-fit:cover;">
+                        </div>
+                      </div>
+
+                      <!-- Badge & Title -->
+                      <div class="form-row">
+                        <div class="form-group half-col">
+                          <label class="form-label" for="inputSlideBadge">Top Tag / Badge</label>
+                          <input type="text" id="inputSlideBadge" class="form-control" placeholder="e.g. Special Offer, Luxury Fleet">
+                        </div>
+                        <div class="form-group half-col">
+                          <label class="form-label" for="inputSlideTitle">Main Headline Text</label>
+                          <input type="text" id="inputSlideTitle" class="form-control" placeholder="e.g. Explore Royal Rajasthan">
+                        </div>
+                      </div>
+
+                      <!-- Subtitle Description -->
+                      <div class="form-group full-row">
+                        <label class="form-label" for="inputSlideSubtitle">Slide Subtitle / Description</label>
+                        <textarea id="inputSlideSubtitle" class="form-control" rows="2" placeholder="e.g. Sanitized cabs, experienced drivers, transparent pricing."></textarea>
+                      </div>
+
+                      <!-- Action Button Text & Destination -->
+                      <div class="form-row">
+                        <div class="form-group half-col">
+                          <label class="form-label" for="inputSlideBtnText">CTA Button Label</label>
+                          <input type="text" id="inputSlideBtnText" class="form-control" value="Book Now" placeholder="e.g. Book Now, Inquire, WhatsApp Us">
+                        </div>
+                        <div class="form-group half-col">
+                          <label class="form-label" for="selectSlideAction">Button Click Action</label>
+                          <select id="selectSlideAction" class="form-control">
+                            <option value="booking">Scroll To Booking Form</option>
+                            <option value="whatsapp">Direct WhatsApp Chat</option>
+                            <option value="call">Instant Phone Call</option>
+                            <option value="custom">Custom Web Link / Anchor</option>
+                          </select>
+                        </div>
+                      </div>
+
+                      <!-- Custom URL (Conditional) -->
+                      <div class="form-group full-row" id="wrapSlideCustomUrl" style="display:none;">
+                        <label class="form-label" for="inputSlideCustomUrl">Custom Destination URL</label>
+                        <input type="text" id="inputSlideCustomUrl" class="form-control" placeholder="https://example.com or #section">
+                      </div>
+
+                      <!-- Actions -->
+                      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:12px; padding-top:10px; border-top:1px solid #F0F0F3;">
+                        <button type="button" id="btnCancelSlide" class="btn btn-secondary btn-sm">Cancel</button>
+                        <button type="button" id="btnSaveSlide" class="btn btn-primary btn-sm">Save Slide to Deck</button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Slides Deck List Container -->
+                  <div id="heroSliderAdminList" class="slider-deck-list">
+                    <!-- Rendered dynamically by AdminHeroSlider -->
+                  </div>
+
+                </div>
+
+                <!-- 9. GALLERY WIDGET PANE -->
+                <div class="widget-form-pane" id="pane-gallery" data-widget-type="gallery">
+                  <div class="form-row">
+                    <div class="form-group full-row">
+                      <label class="form-label" for="inputGalleryTitle">Gallery Section Headline</label>
+                      <input type="text" id="inputGalleryTitle" class="form-control" value="Photo Gallery" placeholder="e.g. Photo Gallery, Our Fleet, Trip Memories">
+                      <span class="form-hint">Headline displayed above the photos.</span>
+                    </div>
+                  </div>
+
+                  <div class="form-row">
+                    <div class="form-group full-row">
+                      <label class="form-label" for="inputGallerySubtitle">Gallery Subtitle / Description</label>
+                      <input type="text" id="inputGallerySubtitle" class="form-control" value="Glimpses of our memorable tours &amp; premium travel experiences." placeholder="e.g. Glimpses of our memorable tours &amp; premium travel experiences.">
+                      <span class="form-hint">Brief subtitle displayed below the headline.</span>
+                    </div>
+                  </div>
+
+                  <div class="form-row">
+                    <div class="form-group full-row">
+                      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                        <label class="form-label" style="margin-bottom: 0;">Gallery Photos (<span id="galleryPhotoCount">0</span>)</label>
+                        <div style="display: flex; gap: 8px;">
+                          <button type="button" id="btnLoadSampleGallery" class="btn-link" style="font-size: 0.76rem; color: #10B981; background: none; border: none; cursor: pointer; font-weight: 600;">+ Load Sample Photos</button>
+                          <button type="button" id="btnToggleAddPhoto" class="btn-link" style="font-size: 0.76rem; color: #1D4ED8; background: none; border: none; cursor: pointer; font-weight: 600;">+ Add Custom Photo</button>
+                        </div>
+                      </div>
+
+                      <!-- Photos thumbnails container -->
+                      <div class="gallery-admin-list" id="galleryAdminList" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; margin-bottom: 12px;"></div>
+
+                      <!-- Add Photo Drawer -->
+                      <div id="addPhotoPanel" class="add-vehicle-panel" style="display: none;">
+                        <div class="add-vehicle-title">Add Image to Gallery</div>
+                        <div class="add-vehicle-form-row">
+                          <div class="form-group" style="flex: 2; min-width: 200px; margin-bottom: 0;">
+                            <label class="form-label" for="newPhotoUrl" style="font-size: 0.73rem;">Image URL *</label>
+                            <input type="text" id="newPhotoUrl" class="form-control" style="padding: 7px 10px; font-size: 0.82rem;" placeholder="https://images.unsplash.com/...">
+                          </div>
+                          <div class="form-group" style="flex: 2; min-width: 170px; margin-bottom: 0;">
+                            <label class="form-label" for="newPhotoCaption" style="font-size: 0.73rem;">Caption / Place Name (Optional)</label>
+                            <input type="text" id="newPhotoCaption" class="form-control" style="padding: 7px 10px; font-size: 0.82rem;" placeholder="e.g. Goa Sunset, Manali Snow">
+                          </div>
+                          <div class="add-vehicle-buttons">
+                            <button type="button" id="btnConfirmAddPhoto" class="btn btn-primary" style="padding: 7px 14px; font-size: 0.82rem;">
+                              <span>Add Photo</span>
+                            </button>
+                            <button type="button" id="btnCancelAddPhoto" class="btn btn-secondary" style="padding: 7px 12px; font-size: 0.82rem;">
+                              <span>Cancel</span>
+                            </button>
+                          </div>
+                        </div>
+                        <div style="margin-top: 10px; display: flex; align-items: center; gap: 10px;">
+                          <span style="font-size: 0.75rem; color: #71717A;">Or upload local image:</span>
+                          <label for="inputGalleryUploadFile" class="btn btn-secondary btn-sm" style="font-size: 0.75rem; padding: 4px 10px; cursor: pointer;">
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                            <span>Upload File</span>
+                          </label>
+                          <input type="file" id="inputGalleryUploadFile" accept="image/*" style="display: none;">
+                        </div>
+                      </div>
+
+                      <span class="form-hint">Photos will be displayed in an interactive showcase grid with tap-to-enlarge lightbox.</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- TEAM & DEPARTMENT CONTACTS WIDGET PANE -->
+                <div class="widget-form-pane" id="pane-team-contacts" data-widget-type="team-contacts">
+                  <div class="form-row">
+                    <div class="form-group full-row">
+                      <label class="form-label" for="inputTeamContactsTitle">Directory Headline</label>
+                      <input type="text" id="inputTeamContactsTitle" class="form-control" value="Contact Directory" placeholder="e.g. Contact Directory, Our Specialized Desks, Team Contacts">
+                      <span class="form-hint">Headline displayed above the contacts directory.</span>
+                    </div>
+                  </div>
+
+                  <div class="form-row">
+                    <div class="form-group full-row">
+                      <label class="form-label" for="inputTeamContactsSubtitle">Directory Subtitle / Note</label>
+                      <input type="text" id="inputTeamContactsSubtitle" class="form-control" value="Direct phone &amp; WhatsApp contacts for our specialized desks" placeholder="e.g. Direct phone &amp; WhatsApp contacts for our specialized desks">
+                      <span class="form-hint">Brief subtitle displayed below the headline.</span>
+                    </div>
+                  </div>
+
+                  <div class="form-row">
+                    <div class="form-group full-row">
+                      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                        <label class="form-label" style="margin-bottom: 0;">Contacts &amp; Phone Numbers (<span id="teamContactsCount">0</span>)</label>
+                        <div style="display: flex; gap: 8px;">
+                          <button type="button" id="btnLoadSampleTeamContacts" class="btn-link" style="font-size: 0.76rem; color: #10B981; background: none; border: none; cursor: pointer; font-weight: 600;">+ Load Sample Contacts</button>
+                          <button type="button" id="btnToggleAddTeamContact" class="btn-link" style="font-size: 0.76rem; color: #1D4ED8; background: none; border: none; cursor: pointer; font-weight: 600;">+ Add New Contact</button>
+                        </div>
+                      </div>
+
+                      <!-- Contact Cards List Container -->
+                      <div class="team-contacts-admin-list" id="teamContactsAdminList" style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px;"></div>
+
+                      <!-- Add Contact Drawer -->
+                      <div id="addTeamContactPanel" class="add-vehicle-panel" style="display: none;">
+                        <div class="add-vehicle-title">Add Contact Person / Desk</div>
+                        <div class="add-vehicle-form-row">
+                          <div class="form-group" style="flex: 2; min-width: 170px; margin-bottom: 0;">
+                            <label class="form-label" for="newContactPersonName" style="font-size: 0.73rem;">Person Name or Desk *</label>
+                            <input type="text" id="newContactPersonName" class="form-control" style="padding: 7px 10px; font-size: 0.82rem;" placeholder="e.g. Ramesh Sharma, Booking Desk">
+                          </div>
+                          <div class="form-group" style="flex: 2; min-width: 160px; margin-bottom: 0;">
+                            <label class="form-label" for="newContactPersonRole" style="font-size: 0.73rem;">Department / Role (Optional)</label>
+                            <input type="text" id="newContactPersonRole" class="form-control" style="padding: 7px 10px; font-size: 0.82rem;" placeholder="e.g. Reservations, Fleet Dispatch">
+                          </div>
+                          <div class="form-group" style="flex: 2; min-width: 160px; margin-bottom: 0;">
+                            <label class="form-label" for="newContactPersonPhone" style="font-size: 0.73rem;">Phone Number *</label>
+                            <input type="tel" id="newContactPersonPhone" class="form-control" style="padding: 7px 10px; font-size: 0.82rem;" placeholder="e.g. +91 98765 43210">
+                          </div>
+                          <div class="form-group" style="flex: 1.5; min-width: 140px; margin-bottom: 0;">
+                            <label class="form-label" for="newContactPersonNote" style="font-size: 0.73rem;">Timing / Note (Optional)</label>
+                            <input type="text" id="newContactPersonNote" class="form-control" style="padding: 7px 10px; font-size: 0.82rem;" placeholder="e.g. 24/7 Available, 9am-8pm">
+                          </div>
+                        </div>
+                        <div style="margin-top: 10px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
+                          <label style="display: flex; align-items: center; gap: 6px; font-size: 0.76rem; color: #27272A; cursor: pointer;">
+                            <input type="checkbox" id="newContactPersonWhatsapp" checked style="accent-color: #10B981;">
+                            <span>Enable WhatsApp Chat button for this number</span>
+                          </label>
+                          <div class="add-vehicle-buttons" style="margin-left: auto;">
+                            <button type="button" id="btnConfirmAddTeamContact" class="btn btn-primary" style="padding: 7px 14px; font-size: 0.82rem;">
+                              <span>Add Contact</span>
+                            </button>
+                            <button type="button" id="btnCancelAddTeamContact" class="btn btn-secondary" style="padding: 7px 12px; font-size: 0.82rem;">
+                              <span>Cancel</span>
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+
+                      <span class="form-hint">Each contact will feature instant 1-tap Call and direct WhatsApp chat buttons.</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 4. TRAVEL BOOKING WIDGET PANE -->
+                <div class="widget-form-pane" id="pane-travel-booking" data-widget-type="travel-booking">
+                  <div class="form-row">
+                    <div class="form-group full-row">
+                      <label class="form-label" for="inputTravelTitle">Travel Module Headline</label>
+                      <input type="text" id="inputTravelTitle" class="form-control" value="Tour &amp; Holiday Enquiry" placeholder="e.g. Explore Tours &amp; Holiday Packages">
+                      <span class="form-hint">Passenger selects destination, tour type, dates, and adult/child headcounts.</span>
+                    </div>
+                  </div>
+
+                  <div class="form-row">
+                    <div class="form-group full-row">
+                      <label class="form-label" for="inputTravelSubtitle">Travel Module Subtitle / Description</label>
+                      <input type="text" id="inputTravelSubtitle" class="form-control" value="Custom holiday packages, family trips &amp; outstation travel with instant WhatsApp quotation." placeholder="e.g. Custom holiday packages, family trips &amp; outstation travel with instant WhatsApp quotation.">
+                      <span class="form-hint">Brief subtitle / description displayed below the travel module headline.</span>
+                    </div>
+                  </div>
+
+                  <div class="form-row">
+                    <div class="form-group full-row">
+                      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                        <label class="form-label" style="margin-bottom: 0;">Available Tour Types</label>
+                        <button type="button" id="btnToggleAddTourType" class="btn-link" style="font-size: 0.76rem; color: #1D4ED8; background: none; border: none; cursor: pointer; font-weight: 600;">+ Add New Tour Type</button>
+                      </div>
+
+                      <div class="preset-tag-list" id="tourTypesSelector">
+                        <!-- Badges rendered dynamically by AdminTourTypes -->
+                        <button type="button" id="btnAddTourTypeChipBtn" class="vehicle-badge-add-btn" title="Add another tour package type">
+                          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                          <span>Add Tour Type</span>
+                        </button>
+                      </div>
+
+                      <!-- Expandable Add Tour Type Drawer -->
+                      <div id="addTourTypePanel" class="add-vehicle-panel" style="display: none;">
+                        <div class="add-vehicle-title">Add Tour Package Category</div>
+                        <div class="add-vehicle-form-row">
+                          <div class="form-group" style="flex: 2; min-width: 200px; margin-bottom: 0;">
+                            <label class="form-label" for="newTourTypeLabel" style="font-size: 0.73rem;">Category / Tour Name *</label>
+                            <input type="text" id="newTourTypeLabel" class="form-control" style="padding: 7px 10px; font-size: 0.82rem;" placeholder="e.g. Pilgrimage Tour, Wildlife Safari, Adventure Trek, Corporate Tour">
+                          </div>
+                          <div class="add-vehicle-buttons">
+                            <button type="button" id="btnConfirmAddTourType" class="btn btn-primary" style="padding: 7px 14px; font-size: 0.82rem;">
+                              <span>Add Category</span>
+                            </button>
+                            <button type="button" id="btnCancelAddTourType" class="btn btn-secondary" style="padding: 7px 12px; font-size: 0.82rem;">
+                              <span>Cancel</span>
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+
+                      <span class="form-hint" style="margin-top: 8px;">Select active categories or add custom ones. Passengers pick from these chips when booking.</span>
+                    </div>
+                  </div>
+
+                  <div class="form-row">
+                    <div class="form-group" style="flex: 1; min-width: 220px;">
+                      <label class="form-label" for="inputTravelDestLabel">Destination Field Label</label>
+                      <input type="text" id="inputTravelDestLabel" class="form-control" value="Destination / Places to Visit *" placeholder="e.g. Destination / Places to Visit *">
+                      <span class="form-hint">Label displayed above destination input.</span>
+                    </div>
+                    <div class="form-group" style="flex: 1; min-width: 220px;">
+                      <label class="form-label" for="inputTravelDestPlaceholder">Destination Input Placeholder</label>
+                      <input type="text" id="inputTravelDestPlaceholder" class="form-control" value="e.g. Goa, Manali, Kerala, Rajasthan, Udaipur" placeholder="e.g. Goa, Manali, Kerala, Rajasthan, Udaipur">
+                      <span class="form-hint">Hint placeholder text inside destination box.</span>
+                    </div>
+                  </div>
+
+                  <div class="form-row">
+                    <div class="form-group full-row">
+                      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                        <label class="form-label" style="margin-bottom: 0;">Popular Destinations (Quick Suggestions)</label>
+                        <button type="button" id="btnToggleAddDest" class="btn-link" style="font-size: 0.76rem; color: #1D4ED8; background: none; border: none; cursor: pointer; font-weight: 600;">+ Add Destination</button>
+                      </div>
+
+                      <div class="preset-tag-list" id="popularDestSelector">
+                        <!-- Badges rendered dynamically by AdminDestinations -->
+                        <button type="button" id="btnAddDestChipBtn" class="vehicle-badge-add-btn" title="Add another destination pill">
+                          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                          <span>Add Destination</span>
+                        </button>
+                      </div>
+
+                      <!-- Expandable Add Destination Drawer -->
+                      <div id="addDestPanel" class="add-vehicle-panel" style="display: none;">
+                        <div class="add-vehicle-title">Add Popular Destination Suggestion</div>
+                        <div class="add-vehicle-form-row">
+                          <div class="form-group" style="flex: 2; min-width: 170px; margin-bottom: 0;">
+                            <label class="form-label" for="newDestName" style="font-size: 0.73rem;">Destination Name *</label>
+                            <input type="text" id="newDestName" class="form-control" style="padding: 7px 10px; font-size: 0.82rem;" placeholder="e.g. Kashmir, Varanasi, Ayodhya, Ooty">
+                          </div>
+                          <div class="form-group" style="flex: 2; min-width: 170px; margin-bottom: 0;">
+                            <label class="form-label" for="newDestQuery" style="font-size: 0.73rem;">Autofill Value (Optional)</label>
+                            <input type="text" id="newDestQuery" class="form-control" style="padding: 7px 10px; font-size: 0.82rem;" placeholder="e.g. Kashmir Paradise (defaults to name)">
+                          </div>
+                          <div class="add-vehicle-buttons">
+                            <button type="button" id="btnConfirmAddDest" class="btn btn-primary" style="padding: 7px 14px; font-size: 0.82rem;">
+                              <span>Add Pill</span>
+                            </button>
+                            <button type="button" id="btnCancelAddDest" class="btn btn-secondary" style="padding: 7px 12px; font-size: 0.82rem;">
+                              <span>Cancel</span>
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+
+                      <span class="form-hint" style="margin-top: 8px;">Quick-tap destination pills displayed directly beneath the destination input.</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 5. GOOGLE REVIEWS WIDGET PANE -->
+                <div class="widget-form-pane" id="pane-google-reviews" data-widget-type="google-reviews">
+                  <div class="form-row">
+                    <div class="form-group full-row">
+                      <label class="form-label" for="inputGoogleReview">Google Review Link</label>
+                      <input type="text" id="inputGoogleReview" class="form-control" placeholder="https://maps.google.com/review/...">
+                      <span class="form-hint">Displays a 5.0 Star badge and clickable "Write a Review" button.</span>
+                    </div>
+                  </div>
+
+                  <div class="form-row">
+                    <div class="form-group full-row">
+                      <label class="form-label" for="inputGoogleReviewQuote">Featured Review Quote (Optional)</label>
+                      <input type="text" id="inputGoogleReviewQuote" class="form-control" placeholder="e.g. Prompt service, clean cabs and courteous drivers!">
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 6. SOCIAL LINKS WIDGET PANE -->
+                <div class="widget-form-pane" id="pane-social-links" data-widget-type="social-links">
+                  <div class="form-row">
+                    <div class="form-group">
+                      <label class="form-label" for="inputInstagram">Instagram Profile</label>
+                      <input type="text" id="inputInstagram" class="form-control" placeholder="https://instagram.com/rajtravels">
+                    </div>
+
+                    <div class="form-group">
+                      <label class="form-label" for="inputWebsite">Official Website</label>
+                      <input type="text" id="inputWebsite" class="form-control" placeholder="https://rajtravels.com">
+                    </div>
+                  </div>
+
+                  <div class="form-row">
+                    <div class="form-group">
+                      <label class="form-label" for="inputFacebook">Facebook Page</label>
+                      <input type="text" id="inputFacebook" class="form-control" placeholder="https://facebook.com/rajtravels">
+                    </div>
+
+                    <div class="form-group">
+                      <label class="form-label" for="inputYoutube">YouTube Channel</label>
+                      <input type="text" id="inputYoutube" class="form-control" placeholder="https://youtube.com/@rajtravels">
+                    </div>
+                  </div>
+
+                  <div class="form-row">
+                    <div class="form-group">
+                      <label class="form-label" for="inputLinkedin">LinkedIn Profile / Page</label>
+                      <input type="text" id="inputLinkedin" class="form-control" placeholder="https://linkedin.com/company/rajtravels">
+                    </div>
+
+                    <div class="form-group">
+                      <label class="form-label" for="inputTwitter">X (Twitter) Profile</label>
+                      <input type="text" id="inputTwitter" class="form-control" placeholder="https://x.com/rajtravels">
+                    </div>
+                  </div>
+
+                  <div class="form-row">
+                    <div class="form-group">
+                      <label class="form-label" for="inputTripadvisor">TripAdvisor Listing</label>
+                      <input type="text" id="inputTripadvisor" class="form-control" placeholder="https://tripadvisor.com/...">
+                    </div>
+
+                    <div class="form-group">
+                      <label class="form-label" for="inputTelegram">Telegram Channel / Support</label>
+                      <input type="text" id="inputTelegram" class="form-control" placeholder="https://t.me/rajtravels">
+                    </div>
+                  </div>
+
+                  <div class="form-row">
+                    <div class="form-group full-row">
+                      <label class="form-label" for="inputEmail">Official Enquiry Email</label>
+                      <input type="email" id="inputEmail" class="form-control" placeholder="info@rajtravels.com">
+                      <span class="form-hint">Links will appear with official branded icons and 1-tap navigation on the customer portal.</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 7. PWA INSTALL WIDGET PANE -->
+                <div class="widget-form-pane" id="pane-pwa-install" data-widget-type="pwa-install">
+                  <div class="form-row">
+                    <div class="form-group">
+                      <label class="form-label" for="inputPwaTitle">PWA Install Button Title</label>
+                      <input type="text" id="inputPwaTitle" class="form-control" value="Install App for Fast Booking" placeholder="e.g. Install GoTravel App">
+                    </div>
+                    <div class="form-group">
+                      <label class="form-label" for="inputPwaBadge">Pill Badge (Optional)</label>
+                      <input type="text" id="inputPwaBadge" class="form-control" value="" placeholder="e.g. 1-Tap Access, Fast & Free">
+                    </div>
+                  </div>
+                  <div class="form-row">
+                    <div class="form-group full-row">
+                      <label class="form-label" for="inputPwaDesc">PWA Description Subtext</label>
+                      <input type="text" id="inputPwaDesc" class="form-control" value="Add to your home screen for quick 1-tap bookings" placeholder="e.g. Add to home screen for 1-tap tour bookings">
+                    </div>
+                  </div>
+                  <div class="form-row">
+                    <div class="form-group full-row">
+                      <label class="form-label" for="selectPwaIconStyle">App Icon Style</label>
+                      <select id="selectPwaIconStyle" class="form-control">
+                        <option value="app-logo">App Brand Logo (Dynamic with Brand Logo)</option>
+                        <option value="template">Template Icon (Tour Airplane for Travel / Cab for Taxi)</option>
+                        <option value="download">Download Arrow Icon</option>
+                      </select>
+                      <span class="field-hint">Dynamically adapts to your active brand logo and template design.</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 8. FOOTER WIDGET PANE -->
+                <div class="widget-form-pane" id="pane-footer" data-widget-type="footer">
+                  <div class="form-row">
+                    <div class="form-group full-row">
+                      <label class="custom-checkbox-label">
+                        <input type="checkbox" id="checkFooterAltPhone" checked>
+                        <span>Display Alternate Phone in Footer</span>
+                      </label>
+                    </div>
+                  </div>
+                  <div class="form-row">
+                    <div class="form-group full-row">
+                      <label class="custom-checkbox-label">
+                        <input type="checkbox" id="checkFooterAgency" checked>
+                        <span>Show &ldquo;Protected by Davlabs&rdquo; Agency Attribution</span>
+                      </label>
+                    </div>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+
+            <!-- SUBMIT ACTIONS -->
+            <div class="editor-footer">
+              <div class="editor-footer-left">
+                <button type="button" id="btnSaveClient" class="btn btn-primary" title="Save changes to database">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+                  <span>Save Client</span>
+                </button>
+                <button type="button" id="btnExportZip" class="btn btn-export" title="Export complete static website as a deployable ZIP to host anywhere">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                  <span>Export Website</span>
+                  <span class="btn-micro-badge">ZIP</span>
+                </button>
+                <button type="button" id="btnDownloadJson" class="btn btn-secondary" title="Download configuration backup as JSON file">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+                  <span>Config</span>
+                  <span class="btn-micro-badge">JSON</span>
+                </button>
+              </div>
+              <div class="editor-footer-right">
+                <span class="preview-sync-hint"><span class="pulse-dot"></span> Live preview in sync</span>
+              </div>
+            </div>
+
+          </form>
+        </div>
+
+        <!-- THEME & COLORS TAB (Minimal Tasteful SaaS Design) -->
+        <div class="tab-content" id="themeSection" style="display:none;">
+          <div class="sass-theme-view">
+            
+            <!-- Minimal SaaS Top Bar -->
+            <div class="sass-theme-bar">
+              <div class="sass-theme-bar-left">
+                <div class="sass-theme-icon-box">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"/>
+                    <path d="M12 2a10 10 0 0 1 10 10c0 4.418-3.582 8-8 8a3 3 0 0 1-3-3v-1a2 2 0 0 0-2-2h-1"/>
+                    <circle cx="8" cy="10" r="1" fill="currentColor"/>
+                    <circle cx="12" cy="7" r="1" fill="currentColor"/>
+                    <circle cx="16" cy="10" r="1" fill="currentColor"/>
+                  </svg>
+                </div>
+                <div>
+                  <div class="sass-theme-title-line">
+                    <h3 class="sass-theme-title">Theme &amp; Appearance</h3>
+                    <span class="sass-active-tag" id="activeThemeBadge">Taxi Gold</span>
+                  </div>
+                  <p class="sass-theme-caption">Configure global palette, surface contrast, and branding colors</p>
+                </div>
+              </div>
+              <div class="sass-theme-bar-right">
+                <button type="button" class="btn-sass-back" id="btnThemeApplyDone">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                  <span>Back to Editor</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Section 1: Presets Cards -->
+            <div class="sass-theme-group">
+              <div class="sass-group-header">
+                <h4 class="sass-group-title">Curated Palettes</h4>
+                <span class="sass-group-hint">Select a unified color scheme</span>
+              </div>
+              
+              <div class="sass-presets-grid" id="themePresetsRow">
+                <!-- 1. Taxi Gold -->
+                <button type="button" class="sass-preset-card active" data-theme="taxi">
+                  <div class="sass-card-top">
+                    <div class="sass-swatch-combo">
+                      <span class="swatch-bg-pill" style="background: #F7F4E8;"></span>
+                      <span class="swatch-dot" style="background: #FFD900;"></span>
+                    </div>
+                    <span class="sass-card-badge">Light</span>
+                  </div>
+                  <div class="sass-card-meta">
+                    <span class="sass-card-name">Taxi Gold</span>
+                    <span class="sass-card-sub">Warm Yellow &amp; Cream</span>
+                  </div>
+                  <div class="sass-check-mark">
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2"><polyline points="20 6 9 17 4 12"/></svg>
+                  </div>
+                </button>
+
+                <!-- 2. Sky Blue -->
+                <button type="button" class="sass-preset-card" data-theme="travel">
+                  <div class="sass-card-top">
+                    <div class="sass-swatch-combo">
+                      <span class="swatch-bg-pill" style="background: #F8FAFC;"></span>
+                      <span class="swatch-dot" style="background: #0284C7;"></span>
+                    </div>
+                    <span class="sass-card-badge">Light</span>
+                  </div>
+                  <div class="sass-card-meta">
+                    <span class="sass-card-name">Sky Blue</span>
+                    <span class="sass-card-sub">Sky Cyan &amp; Slate</span>
+                  </div>
+                  <div class="sass-check-mark">
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2"><polyline points="20 6 9 17 4 12"/></svg>
+                  </div>
+                </button>
+
+                <!-- 3. Royal Dark -->
+                <button type="button" class="sass-preset-card" data-theme="royal">
+                  <div class="sass-card-top">
+                    <div class="sass-swatch-combo">
+                      <span class="swatch-bg-pill" style="background: #0B0E14; border: 1px solid #1E2433;"></span>
+                      <span class="swatch-dot" style="background: #E2B755;"></span>
+                    </div>
+                    <span class="sass-card-badge dark">Dark</span>
+                  </div>
+                  <div class="sass-card-meta">
+                    <span class="sass-card-name">Royal Dark</span>
+                    <span class="sass-card-sub">Gold &amp; Midnight Black</span>
+                  </div>
+                  <div class="sass-check-mark">
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2"><polyline points="20 6 9 17 4 12"/></svg>
+                  </div>
+                </button>
+
+                <!-- 4. Emerald -->
+                <button type="button" class="sass-preset-card" data-theme="eco">
+                  <div class="sass-card-top">
+                    <div class="sass-swatch-combo">
+                      <span class="swatch-bg-pill" style="background: #0F172A; border: 1px solid #1E293B;"></span>
+                      <span class="swatch-dot" style="background: #10B981;"></span>
+                    </div>
+                    <span class="sass-card-badge dark">Dark</span>
+                  </div>
+                  <div class="sass-card-meta">
+                    <span class="sass-card-name">Emerald Slate</span>
+                    <span class="sass-card-sub">Mint Green &amp; Slate</span>
+                  </div>
+                  <div class="sass-check-mark">
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2"><polyline points="20 6 9 17 4 12"/></svg>
+                  </div>
+                </button>
+
+                <!-- 5. Ocean Light -->
+                <button type="button" class="sass-preset-card" data-theme="blue">
+                  <div class="sass-card-top">
+                    <div class="sass-swatch-combo">
+                      <span class="swatch-bg-pill" style="background: #F0F9FF;"></span>
+                      <span class="swatch-dot" style="background: #3B82F6;"></span>
+                    </div>
+                    <span class="sass-card-badge">Light</span>
+                  </div>
+                  <div class="sass-card-meta">
+                    <span class="sass-card-name">Ocean Light</span>
+                    <span class="sass-card-sub">Cobalt &amp; Ice Blue</span>
+                  </div>
+                  <div class="sass-check-mark">
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2"><polyline points="20 6 9 17 4 12"/></svg>
+                  </div>
+                </button>
+
+                <!-- 6. Crimson Dark -->
+                <button type="button" class="sass-preset-card" data-theme="red">
+                  <div class="sass-card-top">
+                    <div class="sass-swatch-combo">
+                      <span class="swatch-bg-pill" style="background: #181111; border: 1px solid #281D1D;"></span>
+                      <span class="swatch-dot" style="background: #EF4444;"></span>
+                    </div>
+                    <span class="sass-card-badge dark">Dark</span>
+                  </div>
+                  <div class="sass-card-meta">
+                    <span class="sass-card-name">Crimson Dark</span>
+                    <span class="sass-card-sub">Ruby Red &amp; Charcoal</span>
+                  </div>
+                  <div class="sass-check-mark">
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2"><polyline points="20 6 9 17 4 12"/></svg>
+                  </div>
+                </button>
+              </div>
+            </div>
+
+            <!-- Section 2: Fine-Tune Tokens -->
+            <div class="sass-theme-group">
+              <div class="sass-group-header">
+                <h4 class="sass-group-title">Color Overrides</h4>
+                <span class="sass-group-hint">Click swatch or edit hex to customize</span>
+              </div>
+
+              <div class="sass-tokens-table">
+                <!-- Row 1: Primary Accent -->
+                <div class="sass-token-row">
+                  <div class="sass-token-info">
+                    <span class="sass-token-title">Primary Accent</span>
+                    <span class="sass-token-desc">Interactive buttons, highlighted tabs &amp; call-to-actions</span>
+                  </div>
+                  <label class="sass-color-control" for="themePrimaryColor">
+                    <input type="color" id="themePrimaryColor" class="sass-native-color" value="#FFD900">
+                    <span class="sass-color-preview" id="themePrimaryPreview"></span>
+                    <span class="sass-hex-code" id="themePrimaryHex">#FFD900</span>
+                  </label>
+                </div>
+
+                <!-- Row 2: Page Background -->
+                <div class="sass-token-row">
+                  <div class="sass-token-info">
+                    <span class="sass-token-title">Canvas Background</span>
+                    <span class="sass-token-desc">Base page wallpaper and frame ambient background</span>
+                  </div>
+                  <label class="sass-color-control" for="themeBgColor">
+                    <input type="color" id="themeBgColor" class="sass-native-color" value="#F7F4E8">
+                    <span class="sass-color-preview" id="themeBgPreview"></span>
+                    <span class="sass-hex-code" id="themeBgHex">#F7F4E8</span>
+                  </label>
+                </div>
+
+                <!-- Row 3: Card Background -->
+                <div class="sass-token-row">
+                  <div class="sass-token-info">
+                    <span class="sass-token-title">Surface &amp; Cards</span>
+                    <span class="sass-token-desc">Component containers, quick action tiles &amp; modals</span>
+                  </div>
+                  <label class="sass-color-control" for="themeCardBgColor">
+                    <input type="color" id="themeCardBgColor" class="sass-native-color" value="#FFFFFF">
+                    <span class="sass-color-preview" id="themeCardBgPreview"></span>
+                    <span class="sass-hex-code" id="themeCardBgHex">#FFFFFF</span>
+                  </label>
+                </div>
+
+                <!-- Row 4: Text Color -->
+                <div class="sass-token-row">
+                  <div class="sass-token-info">
+                    <span class="sass-token-title">Typography &amp; Headings</span>
+                    <span class="sass-token-desc">Brand name, section headings, and primary body text</span>
+                  </div>
+                  <label class="sass-color-control" for="themeTextColor">
+                    <input type="color" id="themeTextColor" class="sass-native-color" value="#111111">
+                    <span class="sass-color-preview" id="themeTextPreview"></span>
+                    <span class="sass-hex-code" id="themeTextHex">#111111</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <!-- Section 3: Background Atmosphere & Wallpaper -->
+            <div class="sass-theme-group">
+              <div class="sass-group-header">
+                <h4 class="sass-group-title">Background Atmosphere</h4>
+                <span class="sass-group-hint">Ambient wallpaper, custom backdrop, or brand logo watermark</span>
+              </div>
+
+              <div class="sass-backdrop-box">
+                <!-- Source Selector Segmented Buttons -->
+                <div class="sass-segmented-row" id="bgSourceRow">
+                  <button type="button" class="sass-seg-btn active" data-bg-type="none">
+                    <span>None (Solid)</span>
+                  </button>
+                  <button type="button" class="sass-seg-btn" data-bg-type="logo">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v8"/><path d="M8 12h8"/></svg>
+                    <span>Brand Logo</span>
+                  </button>
+                  <button type="button" class="sass-seg-btn" data-bg-type="custom">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                    <span>Custom Image</span>
+                  </button>
+                </div>
+
+                <!-- Custom Image Upload Area (Shown when 'custom' is selected) -->
+                <div class="sass-upload-pane" id="bgCustomUploadPane" style="display: none;">
+                  <label class="sass-upload-dropzone" for="inputBgImageFile">
+                    <input type="file" id="inputBgImageFile" accept="image/*" class="sass-hidden-file">
+                    <div class="sass-dropzone-content">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                      <span class="sass-dropzone-text">Click to choose image or photo</span>
+                      <span class="sass-dropzone-sub">PNG, JPG, WebP</span>
+                    </div>
+                  </label>
+                  <div class="sass-uploaded-preview" id="bgCustomPreviewWrap" style="display: none;">
+                    <img id="bgCustomPreviewImg" src="" alt="Background preview">
+                    <button type="button" class="btn-sass-remove-img" id="btnRemoveBgImage">Remove</button>
+                  </div>
+                </div>
+
+                <!-- Sliders & Styling Pane (Shown when source is NOT none) -->
+                <div class="sass-sliders-pane" id="bgSlidersPane" style="display: none;">
+                  
+                  <!-- Opacity Slider -->
+                  <div class="sass-slider-row">
+                    <div class="sass-slider-info">
+                      <span class="sass-slider-name">Opacity</span>
+                      <span class="sass-slider-val" id="bgOpacityBadge">20%</span>
+                    </div>
+                    <input type="range" id="inputBgOpacity" min="5" max="100" value="20" class="sass-slider-track">
+                  </div>
+
+                  <!-- Blur Slider -->
+                  <div class="sass-slider-row">
+                    <div class="sass-slider-info">
+                      <span class="sass-slider-name">Backdrop Blur</span>
+                      <span class="sass-slider-val" id="bgBlurBadge">12px</span>
+                    </div>
+                    <input type="range" id="inputBgBlur" min="0" max="40" value="12" class="sass-slider-track">
+                  </div>
+
+                  <!-- Placement and Tint Controls -->
+                  <div class="sass-options-grid">
+                    <div class="sass-option-group">
+                      <label class="sass-option-label">Placement</label>
+                      <div class="sass-sub-segmented" id="bgSizeRow">
+                        <button type="button" class="sass-sub-btn active" data-bg-size="contain">Watermark</button>
+                        <button type="button" class="sass-sub-btn" data-bg-size="cover">Cover Wallpaper</button>
+                      </div>
+                    </div>
+
+                    <div class="sass-option-group">
+                      <label class="sass-option-label">Color Tint Effect</label>
+                      <div class="sass-sub-segmented" id="bgTintRow">
+                        <button type="button" class="sass-sub-btn active" data-bg-tint="none">Natural</button>
+                        <button type="button" class="sass-sub-btn" data-bg-tint="primary">Theme Tint (Blue/Accent)</button>
+                        <button type="button" class="sass-sub-btn" data-bg-tint="monochrome">Monochrome</button>
+                      </div>
+                    </div>
+                  </div>
+
+                </div>
+
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+    <!-- LIST OF SAVED CLIENTS -->
+    <div class="tab-content" id="listSection" style="display:none;">
+        <div class="clients-table-wrap">
+          <table class="minimal-table">
+            <thead>
+              <tr>
+                <th>Client</th>
+                <th>Template</th>
+                <th>City</th>
+                <th>Phone</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="clientsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </section>
+
+    </main>
+  </div>
+
+  <script defer src="js/admin-themes.js"></script>
+  <script defer src="js/admin-fleet.js"></script>
+  <script defer src="js/admin-tours.js"></script>
+  <script defer src="js/admin-hero-slider.js"></script>
+  <script defer src="js/admin-gallery.js"></script>
+  <script defer src="js/admin-team-contacts.js"></script>
+  <script defer src="js/admin-widgets.js"></script>
+  <script defer src="js/jszip.min.js"></script>
+  <script defer src="js/admin.js"></script>
+</body>
+</html>

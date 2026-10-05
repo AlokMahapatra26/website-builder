@@ -1,0 +1,192 @@
+{
+  "$schema": "./configs/schema.json",
+  "template": "taxi",
+  "brand": {
+    "name": "DAV Labs",
+    "shortName": "DAV Labs",
+    "tagline": "Elite engineering, design & strategy to build high-performance digital infrastructure.",
+    "locationText": "Vapi, Gujarat",
+    "badge": "Verified Digital Solutions Partner",
+    "logoUrl": "assets/logo-taxi.svg",
+    "logoShape": "circle",
+    "logoRadius": "50%",
+    "logoGlow": true,
+    "theme": {
+      "primary": "#FFD900",
+      "primaryHover": "#E6C200",
+      "primaryContrast": "#0A0A0A",
+      "background": "#F7F4E8",
+      "cardBg": "#FFFFFF",
+      "text": "#111111",
+      "muted": "#747168",
+      "border": "rgba(17, 17, 17, 0.08)",
+      "accent": "#22C55E",
+      "cardRadius": "26px",
+      "buttonRadius": "16px",
+      "pattern": "taxi-stripes"
+    }
+  },
+  "contact": {
+    "primaryPhone": "+917383149649",
+    "displayPhone": "+91 73831 49649",
+    "whatsappPhone": "917383149649",
+    "secondaryPhone": "+917383149649",
+    "secondaryDisplayPhone": "+91 73831 49649",
+    "email": "contact@davlabs.in",
+    "address": "Vapi, Valsad, Gujarat - 396195",
+    "googleMapsUrl": "https://davlabs.in"
+  },
+  "rides": [
+    {
+      "id": "local",
+      "label": "Local Taxi",
+      "default": true
+    },
+    {
+      "id": "airport",
+      "label": "Airport"
+    },
+    {
+      "id": "outstation",
+      "label": "Outstation"
+    },
+    {
+      "id": "oneway",
+      "label": "One Way"
+    },
+    {
+      "id": "roundtrip",
+      "label": "Round Trip"
+    },
+    {
+      "id": "hourly",
+      "label": "Hourly",
+      "hasHourlyPackages": true
+    }
+  ],
+  "hourlyPackages": [
+    {
+      "id": "4h40k",
+      "hours": "4 Hours",
+      "km": "Up to 40 KM",
+      "default": true
+    },
+    {
+      "id": "8h80k",
+      "hours": "8 Hours",
+      "km": "Up to 80 KM"
+    },
+    {
+      "id": "12h120k",
+      "hours": "12 Hours",
+      "km": "Up to 120 KM"
+    }
+  ],
+  "vehicles": [
+    {
+      "id": "sedan",
+      "name": "Sedan (Dzire / Etios)",
+      "capacity": "4 Seater",
+      "luggage": "2 Bags",
+      "default": true
+    },
+    {
+      "id": "ertiga",
+      "name": "Ertiga",
+      "capacity": "6 Seater",
+      "luggage": "3 Bags"
+    },
+    {
+      "id": "innova",
+      "name": "Toyota Innova",
+      "capacity": "7 Seater",
+      "luggage": "4 Bags"
+    },
+    {
+      "id": "crysta",
+      "name": "Innova Crysta",
+      "capacity": "7 Seater",
+      "luggage": "4 Bags"
+    },
+    {
+      "id": "urbania",
+      "name": "Force Urbania",
+      "capacity": "12-17 Seater",
+      "luggage": "8+ Bags"
+    }
+  ],
+  "socialLinks": [
+    {
+      "type": "website",
+      "label": "Official Website",
+      "subtitle": "davlabs.in",
+      "url": "https://davlabs.in"
+    },
+    {
+      "type": "instagram",
+      "label": "Instagram",
+      "subtitle": "@davlabs",
+      "url": "https://instagram.com/davlabs"
+    },
+    {
+      "type": "review",
+      "label": "Contact Us",
+      "subtitle": "davlabs.in/contact",
+      "url": "https://davlabs.in/contact"
+    }
+  ],
+  "vcard": {
+    "fn": "DAV Labs",
+    "org": "DAV Labs Solutions",
+    "title": "Digital Solutions Agency",
+    "note": "Elite engineering, design & strategy to build high-performance digital infrastructure."
+  },
+  "heroSlider": {
+    "title": "Special Highlights",
+    "subtitle": "Featured tours & premium rides",
+    "settings": {
+      "autoPlay": true,
+      "interval": 4,
+      "height": "standard",
+      "effect": "slide",
+      "overlayStyle": "gradient",
+      "arrows": true,
+      "dots": true,
+      "borderRadius": "rounded"
+    },
+    "slides": [
+      {
+        "imageUrl": "https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?w=1200&auto=format&fit=crop&q=80",
+        "badge": "Executive Chauffeur",
+        "title": "Premium Travel & Intercity Rides",
+        "subtitle": "Sanitized luxury cabs, verified professional drivers & on-time pickup guarantee",
+        "btnText": "Book Your Ride",
+        "btnAction": "booking",
+        "customUrl": ""
+      },
+      {
+        "imageUrl": "https://images.unsplash.com/photo-1512343879784-a960bf40e7f2?w=1200&auto=format&fit=crop&q=80",
+        "badge": "Beach Vacations",
+        "title": "Coastal Roads & Scenic Getaways",
+        "subtitle": "Custom holiday packages, local sightseeing and flexible hourly rental cabs",
+        "btnText": "Inquire on WhatsApp",
+        "btnAction": "whatsapp",
+        "customUrl": ""
+      },
+      {
+        "imageUrl": "https://images.unsplash.com/photo-1626621341517-bbf3d9990a23?w=1200&auto=format&fit=crop&q=80",
+        "badge": "Hill Stations",
+        "title": "Mountain Adventures & Expeditions",
+        "subtitle": "Expert hill drivers with 4x4 and spacious 7-seater Innova Crysta fleet",
+        "btnText": "Call Direct Support",
+        "btnAction": "call",
+        "customUrl": ""
+      }
+    ]
+  },
+  "agencyBranding": {
+    "showPoweredBy": true,
+    "agencyName": "DAV Labs",
+    "agencyLink": "https://davlabs.in"
+  }
+}

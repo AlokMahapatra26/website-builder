@@ -64,7 +64,7 @@ export interface Vehicle {
 export interface SocialLink {
   type: string;
   label: string;
-  subtitle: string;
+  subtitle?: string;
   url: string;
 }
 

@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { AppConfig, DeviceMode, WidgetInstance, WidgetType, BrandConfig, ThemeConfig, ContactConfig } from '../types/config';
+import { AppConfig, DeviceMode, WidgetInstance, WidgetType, BrandConfig, ThemeConfig, ContactConfig, SocialLink } from '../types/config';
 import { DEFAULT_CONFIG, PRESET_TAXI_WIDGETS } from '../lib/defaultConfig';
 
 interface BuilderState {
@@ -28,6 +28,7 @@ interface BuilderState {
   updateBrand: (brand: Partial<BrandConfig>) => void;
   updateTheme: (theme: Partial<ThemeConfig>) => void;
   updateContact: (contact: Partial<ContactConfig>) => void;
+  updateSocialLinks: (socialLinks: SocialLink[]) => void;
   setFullConfig: (config: AppConfig) => void;
   resetToDefault: () => void;
 }
@@ -136,6 +137,14 @@ export const useBuilderStore = create<BuilderState>((set) => ({
       config: {
         ...state.config,
         contact: { ...state.config.contact, ...contactUpdate },
+      },
+    })),
+
+  updateSocialLinks: (socialLinks) =>
+    set((state) => ({
+      config: {
+        ...state.config,
+        socialLinks,
       },
     })),
 

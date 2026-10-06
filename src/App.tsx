@@ -27,14 +27,17 @@ export const App: React.FC = () => {
       --theme-card-radius: ${config.brand.theme.cardRadius};
       --theme-btn-radius: ${config.brand.theme.buttonRadius};
     }
-    body {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      background-color: var(--theme-bg);
-      color: var(--theme-text);
-      margin: 0;
-      padding: 0;
-    }
-  </style>
+      body {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        background-color: var(--theme-bg);
+        color: var(--theme-text);
+        margin: 0;
+        padding: 0;
+      }
+      button, [role="button"], a, select, input[type="submit"], input[type="checkbox"], input[type="radio"] {
+        cursor: pointer;
+      }
+    </style>
 </head>
 <body class="min-h-screen flex justify-center bg-slate-50">
   <div class="w-full max-w-lg min-h-screen bg-[${config.brand.theme.background}] text-[${config.brand.theme.text}] shadow-2xl relative">

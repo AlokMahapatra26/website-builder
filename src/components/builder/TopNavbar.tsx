@@ -27,6 +27,8 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ onExport }) => {
     { mode: 'desktop', label: 'Desktop', icon: <Laptop className="w-3.5 h-3.5" /> },
   ];
 
+  const activeIndex = Math.max(0, devices.findIndex((d) => d.mode === deviceMode));
+
   return (
     <header className="h-14 bg-white/90 backdrop-blur-md border-b border-slate-200/80 px-4 flex items-center justify-between z-30 select-none shadow-[0_1px_3px_rgba(0,0,0,0.02)]">
       {/* Brand / Logo */}
@@ -42,18 +44,29 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ onExport }) => {
         </div>
       </div>
 
-      {/* Middle: Device Viewport Switcher */}
-      <div className="flex items-center gap-1 bg-slate-100/90 p-1 rounded-xl border border-slate-200/70 shadow-inner">
+      {/* Middle: Device Viewport Switcher - Compact, Solid & Squarish */}
+      <div className="relative flex items-center bg-slate-100/95 p-[2px] rounded-[5px] border border-slate-200/90 shadow-2xs select-none w-52 sm:w-56">
+        {/* Fluid sliding active indicator - compact */}
+        <div
+          className="absolute top-[2px] bottom-[2px] rounded-[3px] bg-white shadow-2xs border border-slate-200/95 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] pointer-events-none"
+          style={{
+            width: 'calc((100% - 4px) / 3)',
+            left: '2px',
+            transform: `translateX(${activeIndex * 100}%)`,
+          }}
+        />
+
         {devices.map((d) => {
           const isActive = deviceMode === d.mode;
           return (
             <button
               key={d.mode}
+              type="button"
               onClick={() => setDeviceMode(d.mode)}
-              className={`flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold transition-all ${
+              className={`relative z-10 flex-1 flex items-center justify-center gap-1.5 py-1 rounded-[3px] text-[11px] font-semibold transition-colors duration-200 outline-none focus:outline-none focus-visible:outline-none focus:ring-0 ${
                 isActive
-                  ? 'bg-white text-slate-900 shadow-sm border border-slate-200/60'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-white/50'
+                  ? 'text-slate-900 font-bold'
+                  : 'text-slate-500 hover:text-slate-900'
               }`}
             >
               {d.icon}

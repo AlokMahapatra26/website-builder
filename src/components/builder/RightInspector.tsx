@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useBuilderStore } from '../../store/useBuilderStore';
 import { HeroSlide, Vehicle, GalleryItem, TeamMember, SocialLink, NavLink, NavbarConfig } from '../../types/config';
+import { SocialIcon, AVAILABLE_SOCIAL_ICONS } from '../widgets/SocialIcon';
 import {
   Sliders,
   Plus,
@@ -18,7 +19,7 @@ import {
 } from 'lucide-react';
 
 export const RightInspector: React.FC = () => {
-  const { config, selectedWidgetId, updateBrand, updateContact } = useBuilderStore();
+  const { config, selectedWidgetId, updateBrand, updateContact, updateSocialLinks } = useBuilderStore();
   const [expandedSlideIndex, setExpandedSlideIndex] = useState<number | null>(0);
 
   const selectedWidget = config.activeWidgets.find((w) => w.id === selectedWidgetId);
@@ -133,6 +134,39 @@ export const RightInspector: React.FC = () => {
         heroSlider: { ...s.config.heroSlider, slides: updated },
       },
     }));
+  };
+
+  // --- SOCIAL LINKS HELPERS ---
+  const socialLinks = config.socialLinks || [];
+
+  const handleAddSocialLink = () => {
+    const newLink: SocialLink = {
+      type: 'website',
+      label: 'Official Website',
+      subtitle: '',
+      url: 'https://',
+    };
+    updateSocialLinks([...socialLinks, newLink]);
+  };
+
+  const handleUpdateSocialLink = (index: number, patch: Partial<SocialLink>) => {
+    const updated = [...socialLinks];
+    updated[index] = { ...updated[index], ...patch };
+    updateSocialLinks(updated);
+  };
+
+  const handleRemoveSocialLink = (index: number) => {
+    const updated = socialLinks.filter((_, i) => i !== index);
+    updateSocialLinks(updated);
+  };
+
+  const handleMoveSocialLink = (index: number, direction: 'up' | 'down') => {
+    const targetIndex = direction === 'up' ? index - 1 : index + 1;
+    if (targetIndex < 0 || targetIndex >= socialLinks.length) return;
+    const updated = [...socialLinks];
+    const [moved] = updated.splice(index, 1);
+    updated.splice(targetIndex, 0, moved);
+    updateSocialLinks(updated);
   };
 
   return (
@@ -944,6 +978,184 @@ export const RightInspector: React.FC = () => {
                 </div>
               ))}
             </div>
+          </div>
+        )}
+
+        {/* ========================================================================= */}
+        {/* SOCIAL & DIRECTORY LINKS INSPECTOR */}
+        {/* ========================================================================= */}
+        {selectedWidget.type === 'social-links' && (
+          <div className="space-y-4">
+            <div className="flex items-center justify-between pb-2 border-b border-slate-200">
+              <div>
+                <h4 className="text-xs font-bold text-slate-800">Directory & Social Links</h4>
+                <p className="text-[11px] text-slate-500">
+                  {socialLinks.length} {socialLinks.length === 1 ? 'link' : 'links'} configured
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={handleAddSocialLink}
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-blue-600 hover:bg-blue-700 text-white shadow-xs transition-colors cursor-pointer"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                <span>Add Row</span>
+              </button>
+            </div>
+
+            {socialLinks.length === 0 ? (
+              <div className="text-center py-8 px-4 rounded-xl border border-dashed border-slate-300 bg-slate-50/50">
+                <p className="text-xs font-semibold text-slate-700">No links added yet</p>
+                <p className="text-[11px] text-slate-500 mt-1 mb-3">Add links to your Instagram, WhatsApp, website, phone or maps.</p>
+                <button
+                  type="button"
+                  onClick={handleAddSocialLink}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-blue-600 hover:bg-blue-700 text-white shadow-xs cursor-pointer"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>Add First Row</span>
+                </button>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {socialLinks.map((item, idx) => (
+                  <div
+                    key={idx}
+                    className="p-3 rounded-xl bg-slate-50 border border-slate-200/90 shadow-2xs space-y-2.5 transition-all hover:border-slate-300"
+                  >
+                    {/* Row Header */}
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <div className="w-7 h-7 rounded-lg bg-white border border-slate-200 flex items-center justify-center shrink-0 shadow-2xs">
+                          <SocialIcon type={item.type} className="w-3.5 h-3.5" />
+                        </div>
+                        <span className="text-xs font-bold text-slate-900 truncate">
+                          {item.label || `Link #${idx + 1}`}
+                        </span>
+                      </div>
+
+                      <div className="flex items-center gap-1 shrink-0">
+                        <button
+                          type="button"
+                          disabled={idx === 0}
+                          onClick={() => handleMoveSocialLink(idx, 'up')}
+                          title="Move up"
+                          className="p-1 text-slate-400 hover:text-slate-700 disabled:opacity-30 disabled:hover:text-slate-400 cursor-pointer disabled:cursor-not-allowed rounded"
+                        >
+                          <ChevronUp className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          disabled={idx === socialLinks.length - 1}
+                          onClick={() => handleMoveSocialLink(idx, 'down')}
+                          title="Move down"
+                          className="p-1 text-slate-400 hover:text-slate-700 disabled:opacity-30 disabled:hover:text-slate-400 cursor-pointer disabled:cursor-not-allowed rounded"
+                        >
+                          <ChevronDown className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveSocialLink(idx)}
+                          title="Delete row"
+                          className="p-1 text-slate-400 hover:text-rose-600 transition-colors cursor-pointer rounded ml-1"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Inputs */}
+                    <div className="space-y-2 pt-1 border-t border-slate-200/60 text-xs">
+                      {/* Icon selector */}
+                      <div>
+                        <label className="text-[11px] font-semibold text-slate-600 block mb-1">
+                          Choose Icon
+                        </label>
+                        <div className="flex items-center gap-2">
+                          <div className="w-8 h-8 rounded-lg bg-white border border-slate-200 flex items-center justify-center shrink-0">
+                            <SocialIcon type={item.type} className="w-4 h-4" />
+                          </div>
+                          <select
+                            value={item.type || 'website'}
+                            onChange={(e) => {
+                              const selectedOpt = AVAILABLE_SOCIAL_ICONS.find((opt) => opt.id === e.target.value);
+                              const patch: Partial<SocialLink> = { type: e.target.value };
+                              // If current label is blank or matches a default label from any icon, auto-populate new default
+                              if (!item.label || AVAILABLE_SOCIAL_ICONS.some((opt) => opt.defaultLabel === item.label)) {
+                                patch.label = selectedOpt?.defaultLabel || item.label;
+                              }
+                              // If url is default https:// or empty, suggest placeholder
+                              if (!item.url || item.url === 'https://') {
+                                patch.url = selectedOpt?.placeholderUrl || 'https://';
+                              }
+                              handleUpdateSocialLink(idx, patch);
+                            }}
+                            className="flex-1 bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 font-medium cursor-pointer focus:outline-hidden focus:ring-1 focus:ring-blue-500"
+                          >
+                            {AVAILABLE_SOCIAL_ICONS.map((opt) => (
+                              <option key={opt.id} value={opt.id}>
+                                {opt.label}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                      </div>
+
+                      {/* Label Input */}
+                      <div>
+                        <label className="text-[11px] font-semibold text-slate-600 block mb-1">
+                          Label
+                        </label>
+                        <input
+                          type="text"
+                          value={item.label || ''}
+                          placeholder="e.g. Official Website or Instagram"
+                          onChange={(e) => handleUpdateSocialLink(idx, { label: e.target.value })}
+                          className="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 focus:outline-hidden focus:ring-1 focus:ring-blue-500"
+                        />
+                      </div>
+
+                      {/* URL Link Input */}
+                      <div>
+                        <label className="text-[11px] font-semibold text-slate-600 block mb-1">
+                          Link URL
+                        </label>
+                        <input
+                          type="text"
+                          value={item.url || ''}
+                          placeholder="https://... or tel:... or mailto:..."
+                          onChange={(e) => handleUpdateSocialLink(idx, { url: e.target.value })}
+                          className="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-mono text-slate-800 focus:outline-hidden focus:ring-1 focus:ring-blue-500"
+                        />
+                      </div>
+
+                      {/* Subtitle / Handle */}
+                      <div>
+                        <label className="text-[11px] font-semibold text-slate-600 block mb-1">
+                          Subtitle / Handle <span className="font-normal text-slate-400">(optional)</span>
+                        </label>
+                        <input
+                          type="text"
+                          value={item.subtitle || ''}
+                          placeholder="e.g. @dawlabs or dawlabs.in"
+                          onChange={(e) => handleUpdateSocialLink(idx, { subtitle: e.target.value })}
+                          className="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-slate-700 focus:outline-hidden focus:ring-1 focus:ring-blue-500"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                ))}
+
+                <button
+                  type="button"
+                  onClick={handleAddSocialLink}
+                  className="w-full py-2 border border-dashed border-slate-300 hover:border-blue-400 hover:bg-blue-50/50 rounded-xl text-xs font-semibold text-slate-600 hover:text-blue-600 flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>Add Another Link</span>
+                </button>
+              </div>
+            )}
           </div>
         )}
 

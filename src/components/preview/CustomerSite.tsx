@@ -12,6 +12,10 @@ import { TeamContactsWidget } from '../widgets/TeamContactsWidget';
 import { PwaInstallWidget } from '../widgets/PwaInstallWidget';
 import { FooterWidget } from '../widgets/FooterWidget';
 import { NavbarWidget } from '../widgets/NavbarWidget';
+import { TestimonialsSlider } from '../widgets/TestimonialsSlider';
+import { FaqWidget } from '../widgets/FaqWidget';
+
+import { getComputedTheme } from '../../lib/themeUtils';
 
 interface CustomerSiteProps {
   config: AppConfig;
@@ -20,6 +24,7 @@ interface CustomerSiteProps {
 export const CustomerSite: React.FC<CustomerSiteProps> = ({ config }) => {
   const { brand, contact, heroSlider, gallery, team, agencyBranding, activeWidgets } = config;
   const { theme } = brand;
+  const t = getComputedTheme(theme);
 
   const renderWidget = (widget: WidgetInstance) => {
     if (!widget.enabled) return null;
@@ -46,7 +51,23 @@ export const CustomerSite: React.FC<CustomerSiteProps> = ({ config }) => {
       case 'travel-booking':
         return <TravelBooking key={widget.id} config={config} />;
       case 'google-reviews':
-        return <GoogleReviews key={widget.id} theme={theme} reviewUrl={contact.googleMapsUrl} />;
+        return (
+          <GoogleReviews
+            key={widget.id}
+            theme={theme}
+            reviewUrl={contact.googleMapsUrl}
+            reviewsConfig={config.googleReviews}
+            brandName={brand.name}
+          />
+        );
+      case 'testimonials-slider':
+        return (
+          <TestimonialsSlider
+            key={widget.id}
+            theme={theme}
+            config={config.testimonialsSlider}
+          />
+        );
       case 'gallery':
         return <GalleryWidget key={widget.id} gallery={gallery} theme={theme} />;
       case 'social-links':
@@ -55,6 +76,15 @@ export const CustomerSite: React.FC<CustomerSiteProps> = ({ config }) => {
         return <TeamContactsWidget key={widget.id} team={team} theme={theme} />;
       case 'pwa-install':
         return <PwaInstallWidget key={widget.id} brandName={brand.name} theme={theme} />;
+      case 'faq':
+        return (
+          <FaqWidget
+            key={widget.id}
+            theme={theme}
+            config={config.faq}
+            contact={contact}
+          />
+        );
       case 'footer':
         return <FooterWidget key={widget.id} agency={agencyBranding} contact={contact} theme={theme} />;
       default:
@@ -66,19 +96,31 @@ export const CustomerSite: React.FC<CustomerSiteProps> = ({ config }) => {
 
   return (
     <div
-      className="min-h-full w-full flex flex-col transition-colors duration-300 relative select-none font-sans"
+      className="min-h-full w-full flex flex-col transition-colors duration-300 relative select-none"
       style={{
-        backgroundColor: theme.background || '#f8fafc',
-        color: theme.text || '#0f172a',
+        backgroundColor: t.background,
+        color: t.text,
+        fontFamily: t.fontFamily,
       }}
     >
       {/* Subtle soft top radial gradient for depth */}
       <div
         className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-96 pointer-events-none opacity-40"
         style={{
-          background: `radial-gradient(circle at 50% 0%, ${theme.primary}12, transparent 70%)`,
+          background: `radial-gradient(circle at 50% 0%, ${t.primary}1f, transparent 70%)`,
         }}
       />
+
+      {/* Optional Custom Background Image with Opacity & Blend */}
+      {t.bgImageUrl && (
+        <div
+          className="absolute inset-0 pointer-events-none bg-cover bg-center transition-opacity duration-300"
+          style={{
+            backgroundImage: `url(${t.bgImageUrl})`,
+            opacity: t.bgImageOpacity / 100,
+          }}
+        />
+      )}
 
       {enabledWidgets.length === 0 ? (
         <div className="flex-1 flex flex-col items-center justify-center p-8 text-center my-auto z-10">

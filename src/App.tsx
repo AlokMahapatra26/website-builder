@@ -1,73 +1,106 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { useBuilderStore } from './store/useBuilderStore';
+import { useAuthStore } from './store/useAuthStore';
 import { TopNavbar } from './components/builder/TopNavbar';
 import { LeftSidebar } from './components/builder/LeftSidebar';
 import { RightInspector } from './components/builder/RightInspector';
 import { DeviceFrame } from './components/preview/DeviceFrame';
 import { CustomerSite } from './components/preview/CustomerSite';
+import { ExportModal } from './components/builder/ExportModal';
+import { LandingPage } from './components/auth/LandingPage';
+import { ProfilePage } from './components/profile/ProfilePage';
+import { PublicSiteViewer } from './components/preview/PublicSiteViewer';
 
 export const App: React.FC = () => {
   const { config, deviceMode, zoom } = useBuilderStore();
+  const { isAuthenticated, checkAuth } = useAuthStore();
+  const [isExportModalOpen, setIsExportModalOpen] = useState(false);
 
-  const handleExportHtml = () => {
-    const htmlContent = `<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>${config.brand.name} | ${config.brand.shortName}</title>
-  <meta name="description" content="${config.brand.tagline}">
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --theme-primary: ${config.brand.theme.primary};
-      --theme-bg: ${config.brand.theme.background};
-      --theme-text: ${config.brand.theme.text};
-      --theme-card-radius: ${config.brand.theme.cardRadius};
-      --theme-btn-radius: ${config.brand.theme.buttonRadius};
+  useEffect(() => {
+    checkAuth();
+  }, [checkAuth]);
+
+  // Simple, robust client-side route tracking
+  const [currentPath, setCurrentPath] = useState(() => {
+    return typeof window !== 'undefined' ? window.location.pathname : '/';
+  });
+
+  useEffect(() => {
+    const handlePopState = () => {
+      setCurrentPath(window.location.pathname);
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  const navigate = (to: string) => {
+    if (window.location.pathname !== to) {
+      window.history.pushState({}, '', to);
+      setCurrentPath(to);
     }
-      body {
-        font-family: 'Plus Jakarta Sans', sans-serif;
-        background-color: var(--theme-bg);
-        color: var(--theme-text);
-        margin: 0;
-        padding: 0;
-      }
-      button, [role="button"], a, select, input[type="submit"], input[type="checkbox"], input[type="radio"] {
-        cursor: pointer;
-      }
-    </style>
-</head>
-<body class="min-h-screen flex justify-center bg-slate-50">
-  <div class="w-full max-w-lg min-h-screen bg-[${config.brand.theme.background}] text-[${config.brand.theme.text}] shadow-2xl relative">
-    <div id="root">
-      <div class="p-6 text-center">
-        <h1 class="text-2xl font-black text-slate-900">${config.brand.name}</h1>
-        <p class="text-sm text-slate-600 mt-2">${config.brand.tagline}</p>
-        <div class="mt-6 flex justify-center gap-3">
-          <a href="tel:${config.contact.primaryPhone}" class="px-5 py-2.5 rounded-full font-bold bg-slate-900 text-white shadow-md">Call Now</a>
-          <a href="https://wa.me/${config.contact.whatsappPhone}" class="px-5 py-2.5 rounded-full font-bold bg-emerald-600 text-white shadow-md">WhatsApp</a>
-        </div>
-      </div>
-    </div>
-  </div>
-</body>
-</html>`;
-
-    const blob = new Blob([htmlContent], { type: 'text/html' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `${config.brand.shortName.toLowerCase().replace(/\s+/g, '-')}-site.html`;
-    a.click();
-    URL.revokeObjectURL(url);
   };
 
+  const isPublicSite = currentPath.startsWith('/site/') || currentPath.startsWith('/p/');
+  const isProfile = currentPath.startsWith('/profile');
+  const isEditor = currentPath.startsWith('/editor');
+
+  // If user is authenticated and is on root ("/") or any unmapped route, automatically push to /editor
+  useEffect(() => {
+    if (isAuthenticated && !isEditor && !isProfile && !isPublicSite) {
+      navigate('/editor');
+    }
+  }, [isAuthenticated, isEditor, isProfile, isPublicSite]);
+
+  // 0. PUBLIC SITE VIEWER ROUTE (Zero login needed, accessible to all public visitors):
+  if (isPublicSite) {
+    const slug = currentPath.replace(/^\/(site|p)\//, '').split('?')[0].split('/')[0];
+    return (
+      <PublicSiteViewer
+        slug={slug}
+        onNavigateHome={() => navigate('/')}
+      />
+    );
+  }
+
+  // 1. UN-AUTHENTICATED GUESTS:
+  // If not signed in, show LandingPage. If user tried accessing /editor or /profile, pop the sign-in modal.
+  if (!isAuthenticated) {
+    const isProtectedAttempt = isEditor || isProfile;
+    return (
+      <LandingPage
+        onNavigateEditor={() => navigate('/editor')}
+        onNavigateProfile={() => navigate('/profile')}
+        initialAuthOpen={isProtectedAttempt}
+      />
+    );
+  }
+
+  // 2. AUTHENTICATED USERS (LANDING PAGE NEVER DISPLAYED):
+  // If on profile page ("/profile"), show user profile, saved KV sites, and security management
+  if (isProfile) {
+    return (
+      <ProfilePage
+        onNavigateEditor={() => navigate('/editor')}
+        onNavigateHome={() => navigate('/editor')}
+      />
+    );
+  }
+
+  // For all other routes when signed in, display the Visual Website Studio
   return (
     <div className="flex flex-col h-screen w-screen bg-[#f8fafc] text-slate-900 overflow-hidden font-sans">
       {/* Top Studio Navbar */}
-      <TopNavbar onExport={handleExportHtml} />
+      <TopNavbar
+        onExport={() => setIsExportModalOpen(true)}
+        onNavigateHome={() => navigate('/editor')}
+        onNavigateProfile={() => navigate('/profile')}
+      />
+
+      {/* Export Modal with Live HTML & JSON generation */}
+      <ExportModal
+        isOpen={isExportModalOpen}
+        onClose={() => setIsExportModalOpen(false)}
+      />
 
       {/* Main 3-Column Studio Workspace */}
       <div className="flex-1 flex overflow-hidden relative">

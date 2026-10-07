@@ -13,6 +13,8 @@ import { TeamContactsWidget } from '../widgets/TeamContactsWidget';
 import { PwaInstallWidget } from '../widgets/PwaInstallWidget';
 import { FooterWidget } from '../widgets/FooterWidget';
 import { NavbarWidget } from '../widgets/NavbarWidget';
+import { TestimonialsSlider } from '../widgets/TestimonialsSlider';
+import { FaqWidget } from '../widgets/FaqWidget';
 import {
   Search,
   X,
@@ -21,6 +23,8 @@ import {
   Car,
   Compass,
   Star,
+  Quote,
+  HelpCircle,
   Image as ImageIcon,
   Share2,
   Users,
@@ -35,9 +39,9 @@ import {
 interface ComponentItem {
   type: WidgetType;
   label: string;
-  desc: string;
   category: 'core' | 'booking' | 'media' | 'social' | 'utility';
   tag: string;
+  keywords: string[];
   icon: React.ReactNode;
   iconBg: string;
 }
@@ -46,109 +50,127 @@ const COMPONENT_LIBRARY: ComponentItem[] = [
   {
     type: 'navbar',
     label: 'Navigation Bar',
-    desc: 'Responsive header with brand identity, nav links, and mobile drawer.',
     category: 'core',
     tag: 'Navigation',
-    icon: <Menu className="w-4 h-4 text-blue-600" />,
+    keywords: ['navbar', 'header', 'menu', 'nav', 'links', 'logo'],
+    icon: <Menu className="w-3.5 h-3.5 text-blue-600" />,
     iconBg: 'bg-blue-50/80 border-blue-200/60',
   },
   {
     type: 'hero-header',
     label: 'Hero Header',
-    desc: 'Company identity, verified partner badge, tagline, and location.',
     category: 'core',
     tag: 'Brand',
-    icon: <Sparkles className="w-4 h-4 text-violet-600" />,
+    keywords: ['hero', 'header', 'brand', 'badge', 'title', 'tagline', 'location'],
+    icon: <Sparkles className="w-3.5 h-3.5 text-violet-600" />,
     iconBg: 'bg-violet-50/80 border-violet-200/60',
   },
   {
     type: 'quick-actions',
     label: 'Contact Actions',
-    desc: 'Direct calling, WhatsApp chat, and Google Maps directions.',
     category: 'core',
     tag: 'Contact',
-    icon: <Phone className="w-4 h-4 text-emerald-600" />,
+    keywords: ['contact', 'call', 'phone', 'whatsapp', 'maps', 'directions'],
+    icon: <Phone className="w-3.5 h-3.5 text-emerald-600" />,
     iconBg: 'bg-emerald-50/80 border-emerald-200/60',
   },
   {
     type: 'hero-slider',
     label: 'Image Carousel',
-    desc: 'Featured promotional slides with headline overlays and CTA buttons.',
     category: 'media',
     tag: 'Media',
-    icon: <Sliders className="w-4 h-4 text-amber-600" />,
+    keywords: ['slider', 'carousel', 'slides', 'banner', 'images', 'promo'],
+    icon: <Sliders className="w-3.5 h-3.5 text-amber-600" />,
     iconBg: 'bg-amber-50/80 border-amber-200/60',
   },
   {
     type: 'taxi-booking',
     label: 'Ride Booking',
-    desc: 'Trip type switcher, hourly packages, vehicle cards, and fare estimate.',
     category: 'booking',
     tag: 'Booking',
-    icon: <Car className="w-4 h-4 text-sky-600" />,
+    keywords: ['taxi', 'cab', 'ride', 'booking', 'fare', 'vehicle', 'car', 'fleet'],
+    icon: <Car className="w-3.5 h-3.5 text-sky-600" />,
     iconBg: 'bg-sky-50/80 border-sky-200/60',
   },
   {
     type: 'travel-booking',
     label: 'Tour Enquiry',
-    desc: 'Curated holiday packages, passenger counters, and booking inquiry.',
     category: 'booking',
     tag: 'Tours',
-    icon: <Compass className="w-4 h-4 text-indigo-600" />,
+    keywords: ['tour', 'travel', 'holiday', 'trip', 'package', 'enquiry'],
+    icon: <Compass className="w-3.5 h-3.5 text-indigo-600" />,
     iconBg: 'bg-indigo-50/80 border-indigo-200/60',
   },
   {
     type: 'google-reviews',
     label: 'Customer Reviews',
-    desc: 'Star rating summary, verified customer reviews, and Google review CTA.',
     category: 'social',
     tag: 'Reviews',
-    icon: <Star className="w-4 h-4 text-amber-500 fill-amber-500/20" />,
+    keywords: ['reviews', 'google', 'stars', 'ratings', 'feedback', 'testimonials'],
+    icon: <Star className="w-3.5 h-3.5 text-amber-500 fill-amber-500/20" />,
     iconBg: 'bg-amber-50/80 border-amber-200/60',
+  },
+  {
+    type: 'testimonials-slider',
+    label: 'Sliding Testimonials',
+    category: 'social',
+    tag: 'Testimonials',
+    keywords: ['testimonials', 'slider', 'carousel', 'reviews', 'stories', 'feedback', 'quotes', 'ratings'],
+    icon: <Quote className="w-3.5 h-3.5 text-indigo-600" />,
+    iconBg: 'bg-indigo-50/80 border-indigo-200/60',
   },
   {
     type: 'gallery',
     label: 'Photo Gallery',
-    desc: 'Category-filtered fleet, destination, and travel photo collection.',
     category: 'media',
     tag: 'Gallery',
-    icon: <ImageIcon className="w-4 h-4 text-pink-600" />,
+    keywords: ['gallery', 'photos', 'images', 'portfolio', 'fleet', 'destinations'],
+    icon: <ImageIcon className="w-3.5 h-3.5 text-pink-600" />,
     iconBg: 'bg-pink-50/80 border-pink-200/60',
   },
   {
     type: 'social-links',
     label: 'Social & Directory Links',
-    desc: 'Direct links to Instagram, official website, WhatsApp, and socials.',
     category: 'social',
     tag: 'Social',
-    icon: <Share2 className="w-4 h-4 text-rose-600" />,
+    keywords: ['social', 'links', 'instagram', 'facebook', 'youtube', 'website'],
+    icon: <Share2 className="w-3.5 h-3.5 text-rose-600" />,
     iconBg: 'bg-rose-50/80 border-rose-200/60',
   },
   {
     type: 'team-contacts',
     label: 'Staff Directory',
-    desc: 'Support coordinators with dedicated call and messaging channels.',
     category: 'core',
     tag: 'Team',
-    icon: <Users className="w-4 h-4 text-teal-600" />,
+    keywords: ['team', 'staff', 'coordinators', 'support', 'directors', 'agents'],
+    icon: <Users className="w-3.5 h-3.5 text-teal-600" />,
     iconBg: 'bg-teal-50/80 border-teal-200/60',
   },
   {
     type: 'pwa-install',
     label: 'App Install Banner',
-    desc: 'Prompt visitors to install the web app to their home screen.',
     category: 'utility',
     tag: 'Mobile',
-    icon: <Smartphone className="w-4 h-4 text-purple-600" />,
+    keywords: ['app', 'install', 'pwa', 'mobile', 'homescreen', 'download'],
+    icon: <Smartphone className="w-3.5 h-3.5 text-purple-600" />,
     iconBg: 'bg-purple-50/80 border-purple-200/60',
+  },
+  {
+    type: 'faq',
+    label: 'FAQ & Help Center',
+    category: 'utility',
+    tag: 'FAQ',
+    keywords: ['faq', 'questions', 'answers', 'help', 'support', 'terms', 'tolls', 'cancellation'],
+    icon: <HelpCircle className="w-3.5 h-3.5 text-blue-600" />,
+    iconBg: 'bg-blue-50/80 border-blue-200/60',
   },
   {
     type: 'footer',
     label: 'Footer & Helpline',
-    desc: 'Secondary support helpline, copyright, and agency attribution.',
     category: 'core',
     tag: 'Footer',
-    icon: <Building2 className="w-4 h-4 text-slate-700" />,
+    keywords: ['footer', 'helpline', 'copyright', 'branding', 'powered by'],
+    icon: <Building2 className="w-3.5 h-3.5 text-slate-700" />,
     iconBg: 'bg-slate-100 border-slate-200/80',
   },
 ];
@@ -226,10 +248,12 @@ export const ComponentLibraryModal: React.FC<ComponentLibraryModalProps> = ({
   ];
 
   const filteredComponents = COMPONENT_LIBRARY.filter((item) => {
+    const q = search.trim().toLowerCase();
     const matchesSearch =
-      item.label.toLowerCase().includes(search.toLowerCase()) ||
-      item.desc.toLowerCase().includes(search.toLowerCase()) ||
-      item.tag.toLowerCase().includes(search.toLowerCase());
+      !q ||
+      item.label.toLowerCase().includes(q) ||
+      item.tag.toLowerCase().includes(q) ||
+      item.keywords.some((k) => k.toLowerCase().includes(q));
     const matchesCategory = selectedCategory === 'all' || item.category === selectedCategory;
     return matchesSearch && matchesCategory;
   });
@@ -259,7 +283,9 @@ export const ComponentLibraryModal: React.FC<ComponentLibraryModalProps> = ({
       case 'travel-booking':
         return <TravelBooking config={config} />;
       case 'google-reviews':
-        return <GoogleReviews theme={theme} reviewUrl={contact.googleMapsUrl} />;
+        return <GoogleReviews theme={theme} reviewUrl={contact.googleMapsUrl} reviewsConfig={config.googleReviews} brandName={brand.name} />;
+      case 'testimonials-slider':
+        return <TestimonialsSlider theme={theme} config={config.testimonialsSlider} />;
       case 'gallery':
         return <GalleryWidget gallery={gallery} theme={theme} />;
       case 'social-links':
@@ -268,6 +294,8 @@ export const ComponentLibraryModal: React.FC<ComponentLibraryModalProps> = ({
         return <TeamContactsWidget team={team} theme={theme} />;
       case 'pwa-install':
         return <PwaInstallWidget brandName={brand.name} theme={theme} />;
+      case 'faq':
+        return <FaqWidget theme={theme} config={config.faq} contact={contact} />;
       case 'footer':
         return <FooterWidget agency={agencyBranding} contact={contact} theme={theme} />;
       default:
@@ -276,46 +304,47 @@ export const ComponentLibraryModal: React.FC<ComponentLibraryModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 select-none animate-in fade-in duration-200">
-      {/* Soft Blurred Backdrop */}
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 select-none animate-in fade-in duration-150">
+      {/* Soft Backdrop */}
       <div
-        className="fixed inset-0 bg-slate-950/40 backdrop-blur-sm transition-opacity"
+        className="fixed inset-0 bg-[#080808]/40 backdrop-blur-xs transition-opacity"
         onClick={onClose}
       />
 
-      {/* Modern Solid & Squarish SaaS Modal Shell */}
-      <div className="relative bg-white border border-slate-200/90 rounded-xl w-full max-w-5xl h-[80vh] max-h-[700px] flex flex-col shadow-[0_24px_80px_-12px_rgba(15,23,42,0.18),0_0_0_1px_rgba(226,232,240,0.8)] overflow-hidden z-10 font-sans">
+      {/* Webflow Modal Shell */}
+      <div className="relative bg-white border border-[#d8d8d8] rounded-[8px] w-full max-w-5xl h-[80vh] max-h-[700px] flex flex-col shadow-2xl overflow-hidden z-10 font-sans">
         
-        {/* Top Header: Inset Search Bar & Close Button - Compact */}
-        <div className="p-2.5 px-4 border-b border-slate-200/80 flex items-center gap-2.5 bg-white shrink-0">
-          <div className="relative flex-1 flex items-center bg-slate-100/95 hover:bg-slate-100 focus-within:bg-white rounded-[5px] border border-slate-200/90 focus-within:border-slate-300 focus-within:shadow-2xs px-3 py-1.5 transition-all">
-            <Search className="w-3.5 h-3.5 text-slate-400 shrink-0 mr-2" />
+        {/* Top Header: Inset Search Bar & Close Button */}
+        <div className="p-2.5 px-4 border-b border-[#d8d8d8] flex items-center gap-2.5 bg-white shrink-0">
+          <div className="relative flex-1 flex items-center bg-white rounded-[4px] border border-[#d8d8d8] focus-within:border-[#080808] px-3 py-1.5 transition-colors">
+            <Search className="w-3.5 h-3.5 text-[#898989] shrink-0 mr-2" />
             <input
               ref={searchInputRef}
               type="text"
-              placeholder="Search components (e.g. taxi, reviews, slider, booking)..."
+              placeholder="Search components..."
               value={search}
               onChange={(e) => {
                 setSearch(e.target.value);
                 const firstMatch = COMPONENT_LIBRARY.find(
                   (c) =>
                     c.label.toLowerCase().includes(e.target.value.toLowerCase()) ||
-                    c.tag.toLowerCase().includes(e.target.value.toLowerCase())
+                    c.tag.toLowerCase().includes(e.target.value.toLowerCase()) ||
+                    c.keywords.some((k) => k.toLowerCase().includes(e.target.value.toLowerCase()))
                 );
                 if (firstMatch) setActiveItem(firstMatch);
               }}
-              className="flex-1 bg-transparent border-0 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none font-medium"
+              className="flex-1 bg-transparent border-0 text-xs text-[#080808] placeholder:text-[#ababab] focus:outline-none font-medium"
             />
             {search && (
               <button
                 type="button"
                 onClick={() => setSearch('')}
-                className="text-slate-400 hover:text-slate-700 p-0.5 rounded-[3px] hover:bg-slate-200/60 transition-colors mr-1 cursor-pointer"
+                className="text-[#898989] hover:text-[#080808] p-0.5 rounded-[3px] hover:bg-[#f5f5f5] transition-colors mr-1 cursor-pointer"
               >
                 <X className="w-3 h-3" />
               </button>
             )}
-            <kbd className="hidden sm:inline-flex items-center px-1.5 py-0.5 text-[9px] font-mono font-medium text-slate-400 bg-white rounded-[3px] border border-slate-200/80 shadow-2xs">
+            <kbd className="hidden sm:inline-flex items-center px-1.5 py-0.5 text-[9px] font-mono font-medium text-[#898989] bg-[#f5f5f5] rounded-[3px] border border-[#d8d8d8]">
               ESC
             </kbd>
           </div>
@@ -323,7 +352,7 @@ export const ComponentLibraryModal: React.FC<ComponentLibraryModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="w-7 h-7 rounded-[5px] bg-slate-100/95 hover:bg-slate-200/80 text-slate-500 hover:text-slate-800 border border-slate-200/80 flex items-center justify-center transition-colors cursor-pointer shrink-0 shadow-2xs"
+            className="w-7 h-7 rounded-[4px] bg-white hover:bg-[#f5f5f5] text-[#5a5a5a] hover:text-[#080808] border border-[#d8d8d8] flex items-center justify-center transition-colors cursor-pointer shrink-0"
             title="Close (Esc)"
           >
             <X className="w-3.5 h-3.5" />
@@ -333,15 +362,15 @@ export const ComponentLibraryModal: React.FC<ComponentLibraryModalProps> = ({
         {/* Master-Detail Split Workspace */}
         <div className="flex-1 flex overflow-hidden">
           
-          {/* LEFT PANE (50%): Category Tabs & Component Stack */}
-          <div className="w-full sm:w-[50%] lg:w-[48%] border-r border-slate-150 flex flex-col h-full bg-slate-50/60">
+          {/* LEFT PANE (45%): Category Tabs & Component Stack */}
+          <div className="w-full sm:w-[46%] lg:w-[44%] border-r border-[#d8d8d8] flex flex-col h-full bg-[#fafafa]">
             
-            {/* Category Filter Bar with Squarish Compact Sliding Pill */}
-            <div className="px-3 py-2 border-b border-slate-200/70 flex items-center justify-between bg-white shrink-0">
-              <div className="relative flex items-center bg-slate-100/95 p-[2px] rounded-[5px] border border-slate-200/90 shadow-2xs select-none overflow-x-auto scrollbar-none">
+            {/* Category Filter Bar with Webflow 4px Pill */}
+            <div className="px-3 py-2 border-b border-[#d8d8d8] flex items-center bg-white shrink-0 overflow-x-auto scrollbar-none">
+              <div className="relative flex items-center bg-[#f5f5f5] p-[2px] rounded-[4px] border border-[#d8d8d8] select-none">
                 {/* Fluid sliding white indicator */}
                 <div
-                  className="absolute top-[2px] bottom-[2px] rounded-[3px] bg-white shadow-xs border border-slate-200/95 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] pointer-events-none"
+                  className="absolute top-[2px] bottom-[2px] rounded-[3px] bg-white border border-[#d8d8d8] shadow-2xs transition-all duration-200 pointer-events-none"
                   style={{
                     left: `${pillStyle.left}px`,
                     width: `${pillStyle.width}px`,
@@ -358,10 +387,10 @@ export const ComponentLibraryModal: React.FC<ComponentLibraryModalProps> = ({
                       }}
                       type="button"
                       onClick={() => setSelectedCategory(cat.id)}
-                      className={`relative z-10 px-2.5 py-1 rounded-[3px] text-[11px] font-semibold transition-colors duration-200 outline-none focus:outline-none cursor-pointer ${
+                      className={`relative z-10 px-2.5 py-1 rounded-[3px] text-[11px] font-medium transition-colors duration-150 outline-none focus:outline-none cursor-pointer ${
                         isActive
-                          ? 'text-slate-900 font-bold'
-                          : 'text-slate-500 hover:text-slate-900'
+                          ? 'text-[#080808] font-semibold'
+                          : 'text-[#5a5a5a] hover:text-[#080808]'
                       }`}
                     >
                       {cat.label}
@@ -369,30 +398,25 @@ export const ComponentLibraryModal: React.FC<ComponentLibraryModalProps> = ({
                   );
                 })}
               </div>
-
-              <span className="text-[10px] text-slate-400 font-medium px-1.5 shrink-0">
-                {filteredComponents.length} items
-              </span>
             </div>
 
-            {/* Component List - Compact */}
-            <div className="flex-1 overflow-y-auto p-2.5 space-y-1.5 scrollbar-thin">
+            {/* Component List */}
+            <div className="flex-1 overflow-y-auto p-2 space-y-1 scrollbar-thin">
               {filteredComponents.length === 0 ? (
                 <div className="py-16 text-center flex flex-col items-center justify-center">
-                  <div className="w-9 h-9 rounded-[5px] bg-slate-100 flex items-center justify-center text-slate-400 mb-2">
-                    <Search className="w-4 h-4" />
+                  <div className="w-8 h-8 rounded-[4px] bg-[#f5f5f5] flex items-center justify-center text-[#898989] mb-2 border border-[#d8d8d8]">
+                    <Search className="w-3.5 h-3.5" />
                   </div>
-                  <p className="text-xs font-semibold text-slate-700">No components match &quot;{search}&quot;</p>
-                  <p className="text-[11px] text-slate-400 mt-0.5">Try searching for taxi, slider, reviews, or contact.</p>
+                  <p className="text-xs font-medium text-[#080808]">No components match &quot;{search}&quot;</p>
                   <button
                     type="button"
                     onClick={() => {
                       setSearch('');
                       setSelectedCategory('all');
                     }}
-                    className="mt-2.5 text-xs text-blue-600 hover:text-blue-700 font-medium hover:underline cursor-pointer"
+                    className="mt-2 text-xs text-[#080808] hover:underline font-medium cursor-pointer"
                   >
-                    Clear search filter
+                    Clear search
                   </button>
                 </div>
               ) : (
@@ -406,50 +430,28 @@ export const ComponentLibraryModal: React.FC<ComponentLibraryModalProps> = ({
                         onAdd(item.type);
                         onClose();
                       }}
-                      className={`group flex items-center justify-between p-2 px-2.5 rounded-[6px] border text-xs cursor-pointer transition-all duration-200 select-none ${
+                      className={`group flex items-center justify-between p-2 px-2.5 rounded-[4px] border text-xs cursor-pointer transition-colors duration-150 select-none ${
                         isHoveredOrActive
-                          ? 'bg-white border-slate-300 shadow-sm ring-1 ring-slate-900/5'
-                          : 'bg-white/80 border-slate-200/80 hover:bg-white hover:border-slate-300 hover:shadow-2xs'
+                          ? 'bg-white border-[#080808] shadow-xs'
+                          : 'bg-white border-[#d8d8d8] hover:border-[#898989]'
                       }`}
                     >
                       <div className="flex items-center gap-2.5 min-w-0 pr-2">
                         {/* Soft Tinted Icon Badge */}
                         <div
-                          className={`w-7 h-7 rounded-[5px] flex items-center justify-center shrink-0 border transition-all duration-200 ${item.iconBg} ${
-                            isHoveredOrActive ? 'scale-105 shadow-2xs' : ''
-                          }`}
+                          className={`w-6 h-6 rounded-[3px] flex items-center justify-center shrink-0 border transition-all duration-150 ${item.iconBg}`}
                         >
                           {item.icon}
                         </div>
 
-                        <div className="min-w-0">
-                          <div className="flex items-center gap-1.5">
-                            <span className="font-bold text-slate-900 truncate text-[11px]">
-                              {item.label}
-                            </span>
-                            <span className="text-[9px] font-medium px-1.5 py-0.2 rounded-[3px] bg-slate-100 text-slate-500 border border-slate-200/60 shrink-0">
-                              {item.tag}
-                            </span>
-                          </div>
-                          <p className="text-[10px] text-slate-500 line-clamp-1 leading-normal">
-                            {item.desc}
-                          </p>
-                        </div>
+                        <span className="font-medium text-[#080808] truncate text-xs">
+                          {item.label}
+                        </span>
                       </div>
 
-                      <div className="flex items-center gap-1 shrink-0">
-                        <button
-                          type="button"
-                          className={`px-2 py-0.5 rounded-[4px] text-[10px] font-semibold flex items-center gap-1 transition-all cursor-pointer ${
-                            isHoveredOrActive
-                              ? 'bg-slate-900 text-white shadow-xs'
-                              : 'text-slate-500 bg-slate-100 hover:bg-slate-200 hover:text-slate-900 opacity-0 group-hover:opacity-100 border border-slate-200/60'
-                          }`}
-                        >
-                          <Plus className="w-3 h-3" />
-                          <span className="hidden sm:inline">Add</span>
-                        </button>
-                      </div>
+                      <span className="text-[10px] font-mono text-[#898989] group-hover:text-[#5a5a5a] transition-colors shrink-0">
+                        {item.tag}
+                      </span>
                     </div>
                   );
                 })
@@ -457,23 +459,10 @@ export const ComponentLibraryModal: React.FC<ComponentLibraryModalProps> = ({
             </div>
           </div>
 
-          {/* RIGHT PANE (52%): Real-Time Interactive Component Preview */}
-          <div className="hidden sm:flex sm:flex-1 bg-[#fafbfc] flex-col h-full border-slate-150">
+          {/* RIGHT PANE (55%): Real-Time Interactive Component Preview */}
+          <div className="hidden sm:flex sm:flex-1 bg-[#f5f5f5] flex-col h-full">
             
-            {/* Preview Pane Header */}
-            <div className="px-5 py-2.5 border-b border-slate-200/70 flex items-center justify-between bg-white shrink-0">
-              <div className="flex items-center gap-2 text-xs font-semibold text-slate-700">
-                <div className="w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.5)]" />
-                <span>Live Component Stage</span>
-              </div>
-              {activeItem && (
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200/80">
-                  {activeItem.tag}
-                </span>
-              )}
-            </div>
-
-            {/* Scrollable Live Component Render Stage with Mini Mockup Chassis */}
+            {/* Scrollable Live Component Render Stage */}
             <div className="flex-1 overflow-y-auto p-6 flex flex-col items-center justify-center relative scrollbar-thin">
               {/* Subtle background stage pattern */}
               <div
@@ -485,37 +474,21 @@ export const ComponentLibraryModal: React.FC<ComponentLibraryModalProps> = ({
               />
 
               {activeItem ? (
-                <div className="w-full max-w-sm bg-white rounded-[8px] border border-slate-200/95 shadow-[0_10px_28px_rgba(0,0,0,0.05)] overflow-hidden pointer-events-none select-none transition-all z-10">
-                  {/* Miniature Chassis Header */}
-                  <div className="h-7 bg-slate-50/90 border-b border-slate-200/80 px-3 flex items-center gap-1.5 select-none">
-                    <div className="w-2 h-2 rounded-full bg-rose-400/80" />
-                    <div className="w-2 h-2 rounded-full bg-amber-400/80" />
-                    <div className="w-2 h-2 rounded-full bg-emerald-400/80" />
-                    <div className="flex-1 max-w-[130px] mx-auto bg-white rounded-[4px] h-4 border border-slate-200/70 flex items-center justify-center text-[9px] text-slate-400 font-medium truncate px-1">
-                      {activeItem.label}
-                    </div>
-                  </div>
-
-                  {/* Component Viewport */}
-                  <div className="p-0.5 bg-[#f8fafc]">
+                <div className="w-full max-w-sm bg-white rounded-[8px] border border-[#d8d8d8] shadow-sm overflow-hidden pointer-events-none select-none transition-all z-10">
+                  <div className="p-0.5 bg-[#ffffff]">
                     {renderWidgetPreview(activeItem.type)}
                   </div>
                 </div>
               ) : (
-                <p className="text-xs text-slate-400 z-10">Hover over any component to preview</p>
+                <p className="text-xs text-[#898989] z-10">Select any component to preview</p>
               )}
             </div>
 
-            {/* Bottom Insert Action Bar - Compact */}
-            <div className="p-3 px-4 border-t border-slate-200/80 bg-white flex items-center justify-between shrink-0 shadow-2xs">
-              <div className="min-w-0 pr-4">
-                <span className="text-[11px] font-bold text-slate-900 block truncate">
-                  {activeItem?.label}
-                </span>
-                <span className="text-[10px] text-slate-500 block truncate">
-                  Press <kbd className="font-mono text-[9px] bg-slate-100 px-1 py-0.5 rounded-[3px] border border-slate-200">Enter ↵</kbd> or click to add
-                </span>
-              </div>
+            {/* Bottom Insert Action Bar */}
+            <div className="p-3 px-4 border-t border-[#d8d8d8] bg-white flex items-center justify-between shrink-0">
+              <span className="text-xs font-semibold text-[#080808] truncate">
+                {activeItem?.label}
+              </span>
 
               <button
                 type="button"
@@ -525,10 +498,10 @@ export const ComponentLibraryModal: React.FC<ComponentLibraryModalProps> = ({
                     onClose();
                   }
                 }}
-                className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-[5px] text-[11px] font-semibold bg-slate-900 hover:bg-slate-800 text-white transition-all shadow-xs active:scale-98 cursor-pointer shrink-0"
+                className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-[4px] text-xs font-medium bg-[#080808] hover:bg-[#202020] text-white transition-colors cursor-pointer shrink-0 shadow-xs"
               >
-                <span>Insert Section</span>
-                <CornerDownLeft className="w-3 h-3 text-slate-400" />
+                <span>Insert Component</span>
+                <CornerDownLeft className="w-3 h-3 text-white/70" />
               </button>
             </div>
           </div>

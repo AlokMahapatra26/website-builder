@@ -1,7 +1,11 @@
-name = "fleet-booking-studio"
+# Cloudflare Pages Configuration (100% Serverless Edge Architecture)
+name = "website-builder-studio"
 compatibility_date = "2024-09-23"
 pages_build_output_dir = "dist"
 
-# When deploying as Cloudflare Pages with Functions / Workers:
-# [env.production]
-# vars = { ENVIRONMENT = "production" }
+# Cloudflare KV Storage Binding for Users & Site Persistence
+# Create in dashboard or via CLI: npx wrangler kv namespace create STUDIO_KV
+[[kv_namespaces]]
+binding = "STUDIO_KV"
+id = "preview_local_studio_kv"
+

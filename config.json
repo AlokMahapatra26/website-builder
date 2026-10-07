@@ -2,11 +2,11 @@
   "$schema": "./configs/schema.json",
   "template": "taxi",
   "brand": {
-    "name": "DAV Labs",
-    "shortName": "DAV Labs",
-    "tagline": "Elite engineering, design & strategy to build high-performance digital infrastructure.",
-    "locationText": "Vapi, Gujarat",
-    "badge": "Verified Digital Solutions Partner",
+    "name": "Your Company",
+    "shortName": "Your Company",
+    "tagline": "Your business tagline and service highlights go here.",
+    "locationText": "City, Country",
+    "badge": "Verified Service Provider",
     "logoUrl": "assets/logo-taxi.svg",
     "logoShape": "circle",
     "logoRadius": "50%",
@@ -27,14 +27,14 @@
     }
   },
   "contact": {
-    "primaryPhone": "+917383149649",
-    "displayPhone": "+91 73831 49649",
-    "whatsappPhone": "917383149649",
-    "secondaryPhone": "+917383149649",
-    "secondaryDisplayPhone": "+91 73831 49649",
-    "email": "contact@davlabs.in",
-    "address": "Vapi, Valsad, Gujarat - 396195",
-    "googleMapsUrl": "https://davlabs.in"
+    "primaryPhone": "+1 234 567 8900",
+    "displayPhone": "+1 (234) 567-8900",
+    "whatsappPhone": "12345678900",
+    "secondaryPhone": "+1 234 567 8901",
+    "secondaryDisplayPhone": "+1 (234) 567-8901",
+    "email": "contact@yourcompany.com",
+    "address": "123 Street Name, City, Country - 00000",
+    "googleMapsUrl": "https://maps.google.com"
   },
   "rides": [
     {
@@ -119,27 +119,27 @@
     {
       "type": "website",
       "label": "Official Website",
-      "subtitle": "davlabs.in",
-      "url": "https://davlabs.in"
+      "subtitle": "yourcompany.com",
+      "url": "https://yourcompany.com"
     },
     {
       "type": "instagram",
       "label": "Instagram",
-      "subtitle": "@davlabs",
-      "url": "https://instagram.com/davlabs"
+      "subtitle": "@yourcompany",
+      "url": "https://instagram.com"
     },
     {
       "type": "review",
-      "label": "Contact Us",
-      "subtitle": "davlabs.in/contact",
-      "url": "https://davlabs.in/contact"
+      "label": "Customer Reviews",
+      "subtitle": "5.0 ★ Rating",
+      "url": "https://maps.google.com"
     }
   ],
   "vcard": {
-    "fn": "DAV Labs",
-    "org": "DAV Labs Solutions",
-    "title": "Digital Solutions Agency",
-    "note": "Elite engineering, design & strategy to build high-performance digital infrastructure."
+    "fn": "Your Company",
+    "org": "Your Company LLC",
+    "title": "Travel & Transportation Services",
+    "note": "Professional passenger transport, airport pickups, and intercity tour services."
   },
   "heroSlider": {
     "title": "Special Highlights",
@@ -185,8 +185,8 @@
     ]
   },
   "agencyBranding": {
-    "showPoweredBy": true,
-    "agencyName": "DAV Labs",
-    "agencyLink": "https://davlabs.in"
+    "showPoweredBy": false,
+    "agencyName": "",
+    "agencyLink": ""
   }
 }

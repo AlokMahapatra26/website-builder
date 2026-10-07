@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useBuilderStore } from '../../store/useBuilderStore';
-import { HeroSlide, Vehicle, GalleryItem, TeamMember, SocialLink, NavLink, NavbarConfig } from '../../types/config';
+import { HeroSlide, Vehicle, GalleryItem, TeamMember, SocialLink, NavLink, NavbarConfig, TestimonialItem, FaqItem } from '../../types/config';
 import { SocialIcon, AVAILABLE_SOCIAL_ICONS } from '../widgets/SocialIcon';
 import {
   Sliders,
@@ -12,6 +12,10 @@ import {
   Car,
   Compass,
   Star,
+  Quote,
+  HelpCircle,
+  ArrowLeft,
+  ArrowRight,
   ExternalLink,
   ChevronDown,
   ChevronUp,
@@ -21,15 +25,17 @@ import {
 export const RightInspector: React.FC = () => {
   const { config, selectedWidgetId, updateBrand, updateContact, updateSocialLinks } = useBuilderStore();
   const [expandedSlideIndex, setExpandedSlideIndex] = useState<number | null>(0);
+  const [expandedTestimonialIndex, setExpandedTestimonialIndex] = useState<number | null>(0);
+  const [expandedFaqIndex, setExpandedFaqIndex] = useState<number | null>(0);
 
   const selectedWidget = config.activeWidgets.find((w) => w.id === selectedWidgetId);
 
   if (!selectedWidget) {
     return (
-      <aside className="w-80 sm:w-92 bg-white border-l border-slate-200/90 p-4 flex flex-col justify-center items-center text-center text-slate-400 text-xs shrink-0 select-none shadow-[-1px_0_4px_rgba(0,0,0,0.01)]">
-        <Sliders className="w-8 h-8 mb-2 opacity-30 text-slate-500" />
-        <p className="font-semibold text-slate-700 mb-1">Select a Section</p>
-        <p className="max-w-[200px] text-slate-400">Click any section in the left sidebar to edit its full properties.</p>
+      <aside className="w-80 sm:w-88 bg-white border-l border-[#d8d8d8] p-4 flex flex-col justify-center items-center text-center text-[#898989] text-xs shrink-0 select-none shadow-[-1px_0_2px_rgba(0,0,0,0.02)]">
+        <Sliders className="w-7 h-7 mb-2 opacity-30 text-[#080808]" />
+        <p className="font-semibold text-[#080808] mb-1">Select a Section</p>
+        <p className="max-w-[200px] text-[#5a5a5a]">Click any section in the left sidebar to edit its full properties.</p>
       </aside>
     );
   }
@@ -170,76 +176,76 @@ export const RightInspector: React.FC = () => {
   };
 
   return (
-    <aside className="w-80 sm:w-92 bg-white border-l border-slate-200/90 flex flex-col h-full select-none z-20 shrink-0 shadow-[-1px_0_4px_rgba(0,0,0,0.01)]">
+    <aside className="w-80 sm:w-88 bg-white border-l border-[#d8d8d8] flex flex-col h-full select-none z-20 shrink-0 shadow-[-1px_0_2px_rgba(0,0,0,0.02)]">
       {/* Header */}
-      <div className="p-3.5 border-b border-slate-200 flex items-center justify-between bg-slate-50/70">
+      <div className="p-3 border-b border-[#d8d8d8] flex items-center justify-between bg-[#f5f5f5]">
         <div>
-          <span className="text-[10px] uppercase font-bold tracking-wider text-slate-500">Property Inspector</span>
-          <h3 className="text-xs font-bold text-slate-900 capitalize">{selectedWidget.type.replace('-', ' ')}</h3>
+          <span className="text-[10px] uppercase font-medium tracking-[0.06em] text-[#5a5a5a]">Property Inspector</span>
+          <h3 className="text-xs font-semibold text-[#080808] capitalize">{selectedWidget.type.replace('-', ' ')}</h3>
         </div>
-        <span className="text-[10px] px-2 py-0.5 rounded-full bg-slate-200/70 text-slate-600 font-mono font-medium">
+        <span className="text-[10px] px-2 py-0.5 rounded-[3px] bg-white border border-[#d8d8d8] text-[#5a5a5a] font-mono font-medium">
           {selectedWidget.id}
         </span>
       </div>
 
-      <div className="flex-1 overflow-y-auto p-4 space-y-4 text-xs scrollbar-thin">
+      <div className="flex-1 overflow-y-auto p-3.5 space-y-3.5 text-xs scrollbar-thin">
         {/* ========================================================================= */}
         {/* NAVBAR INSPECTOR */}
         {/* ========================================================================= */}
         {selectedWidget.type === 'navbar' && (
-          <div className="space-y-4">
+          <div className="space-y-3">
             {/* Header / Layout Settings */}
-            <div className="space-y-2.5 bg-slate-50 p-3 rounded-xl border border-slate-200">
-              <span className="text-xs font-bold text-slate-900 block">Header Options</span>
+            <div className="space-y-2.5 bg-white p-3 rounded-[8px] border border-[#d8d8d8] shadow-2xs">
+              <span className="text-[11px] font-semibold uppercase tracking-[0.05em] text-[#080808] block">Header Options</span>
 
               <div className="flex items-center justify-between pt-1">
                 <div>
-                  <span className="text-slate-800 font-medium block">Sticky Navigation</span>
-                  <span className="text-[11px] text-slate-400">Fix navbar to top while scrolling</span>
+                  <span className="text-[#363636] font-medium block text-xs">Sticky Navigation</span>
+                  <span className="text-[11px] text-[#898989]">Fix navbar to top while scrolling</span>
                 </div>
                 <input
                   type="checkbox"
                   checked={navbarConfig.sticky ?? true}
                   onChange={(e) => updateNavbarSettings({ sticky: e.target.checked })}
-                  className="w-4 h-4 accent-slate-900 cursor-pointer rounded"
+                  className="w-4 h-4 accent-[#080808] cursor-pointer rounded-[2px]"
                 />
               </div>
 
-              <div className="flex items-center justify-between pt-1">
+              <div className="flex items-center justify-between pt-1 border-t border-[#f0f0f0]">
                 <div>
-                  <span className="text-slate-800 font-medium block">Show Brand Logo</span>
-                  <span className="text-[11px] text-slate-400">Display brand icon or company name</span>
+                  <span className="text-[#363636] font-medium block text-xs">Show Brand Logo</span>
+                  <span className="text-[11px] text-[#898989]">Display brand icon or company name</span>
                 </div>
                 <input
                   type="checkbox"
                   checked={navbarConfig.showLogo ?? true}
                   onChange={(e) => updateNavbarSettings({ showLogo: e.target.checked })}
-                  className="w-4 h-4 accent-slate-900 cursor-pointer rounded"
+                  className="w-4 h-4 accent-[#080808] cursor-pointer rounded-[2px]"
                 />
               </div>
             </div>
 
             {/* CTA Button Settings */}
-            <div className="space-y-2.5 bg-slate-50 p-3 rounded-xl border border-slate-200">
-              <span className="text-xs font-bold text-slate-900 block">Header Action Button</span>
+            <div className="space-y-2.5 bg-white p-3 rounded-[8px] border border-[#d8d8d8] shadow-2xs">
+              <span className="text-[11px] font-semibold uppercase tracking-[0.05em] text-[#080808] block">Header Action Button</span>
 
               <div>
-                <label className="text-slate-600 font-medium block mb-1">Button Label</label>
+                <label className="text-[11px] font-medium uppercase tracking-[0.05em] text-[#363636] block mb-1">Button Label</label>
                 <input
                   type="text"
                   value={navbarConfig.ctaText}
                   onChange={(e) => updateNavbarSettings({ ctaText: e.target.value })}
                   placeholder="e.g. Book Ride"
-                  className="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-900 focus:outline-none focus:border-slate-400"
+                  className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2.5 py-1.5 text-xs text-[#080808] placeholder-[#898989] focus:outline-none focus:border-[#080808] transition-colors"
                 />
               </div>
 
               <div>
-                <label className="text-slate-600 font-medium block mb-1">Click Behavior</label>
+                <label className="text-[11px] font-medium uppercase tracking-[0.05em] text-[#363636] block mb-1">Click Behavior</label>
                 <select
                   value={navbarConfig.ctaAction}
                   onChange={(e) => updateNavbarSettings({ ctaAction: e.target.value as any })}
-                  className="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-900 focus:outline-none focus:border-slate-400 cursor-pointer"
+                  className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2.5 py-1.5 text-xs text-[#080808] focus:outline-none focus:border-[#080808] cursor-pointer transition-colors"
                 >
                   <option value="booking">Scroll to Booking Form</option>
                   <option value="whatsapp">Open WhatsApp Chat</option>
@@ -249,16 +255,16 @@ export const RightInspector: React.FC = () => {
             </div>
 
             {/* Navigation Links */}
-            <div className="space-y-2.5 bg-slate-50 p-3 rounded-xl border border-slate-200">
+            <div className="space-y-2.5 bg-white p-3 rounded-[8px] border border-[#d8d8d8] shadow-2xs">
               <div className="flex items-center justify-between">
                 <div>
-                  <span className="text-xs font-bold text-slate-900">Navigation Menu Links</span>
-                  <span className="text-[11px] text-slate-400 block">Links appear in header & mobile drawer</span>
+                  <span className="text-[11px] font-semibold uppercase tracking-[0.05em] text-[#080808] block">Navigation Menu Links</span>
+                  <span className="text-[11px] text-[#898989] block">Links appear in header & mobile drawer</span>
                 </div>
                 <button
                   type="button"
                   onClick={addNavLink}
-                  className="px-2 py-1 bg-white border border-slate-200 rounded-md text-[11px] font-semibold text-slate-700 hover:bg-slate-100 flex items-center gap-1 shadow-xs transition-colors"
+                  className="px-2 py-1 bg-white border border-[#d8d8d8] rounded-[4px] text-[11px] font-medium text-[#363636] hover:text-[#080808] hover:bg-[#f5f5f5] flex items-center gap-1 transition-colors cursor-pointer"
                 >
                   <Plus className="w-3 h-3" /> Add Link
                 </button>
@@ -266,14 +272,14 @@ export const RightInspector: React.FC = () => {
 
               <div className="space-y-2 pt-1">
                 {navbarConfig.links.map((link, idx) => (
-                  <div key={idx} className="bg-white p-2.5 rounded-lg border border-slate-200/90 shadow-2xs space-y-2">
+                  <div key={idx} className="bg-[#fbfbfb] p-2.5 rounded-[6px] border border-[#d8d8d8] space-y-2">
                     <div className="flex items-center justify-between">
-                      <span className="text-[11px] font-bold text-slate-500">#{idx + 1}</span>
+                      <span className="text-[10px] font-medium font-mono text-[#898989]">#{idx + 1}</span>
                       <button
                         type="button"
                         onClick={() => removeNavLink(idx)}
                         disabled={navbarConfig.links.length <= 1}
-                        className="p-1 text-slate-400 hover:text-rose-600 rounded disabled:opacity-30 disabled:hover:text-slate-400 transition-colors"
+                        className="p-1 text-[#898989] hover:text-[#ff3b30] hover:bg-rose-50 rounded-[4px] disabled:opacity-30 disabled:hover:text-[#898989] transition-colors cursor-pointer"
                       >
                         <Trash2 className="w-3 h-3" />
                       </button>
@@ -281,23 +287,23 @@ export const RightInspector: React.FC = () => {
 
                     <div className="grid grid-cols-2 gap-2">
                       <div>
-                        <label className="text-[10px] text-slate-500 font-medium block mb-0.5">Label</label>
+                        <label className="text-[10px] text-[#5a5a5a] font-medium block mb-0.5">Label</label>
                         <input
                           type="text"
                           value={link.label}
                           onChange={(e) => updateNavLink(idx, { label: e.target.value })}
                           placeholder="e.g. Rides"
-                          className="w-full bg-slate-50 border border-slate-200 rounded px-2 py-1 text-xs text-slate-900 focus:outline-none focus:border-slate-400"
+                          className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2 py-1 text-xs text-[#080808] focus:outline-none focus:border-[#080808]"
                         />
                       </div>
                       <div>
-                        <label className="text-[10px] text-slate-500 font-medium block mb-0.5">Target (URL / ID)</label>
+                        <label className="text-[10px] text-[#5a5a5a] font-medium block mb-0.5">Target (URL / ID)</label>
                         <input
                           type="text"
                           value={link.href}
                           onChange={(e) => updateNavLink(idx, { href: e.target.value })}
                           placeholder="#booking"
-                          className="w-full bg-slate-50 border border-slate-200 rounded px-2 py-1 text-xs text-slate-900 font-mono focus:outline-none focus:border-slate-400"
+                          className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2 py-1 text-xs text-[#080808] font-mono focus:outline-none focus:border-[#080808]"
                         />
                       </div>
                     </div>
@@ -312,18 +318,18 @@ export const RightInspector: React.FC = () => {
         {/* HERO SLIDER INSPECTOR (FULL CONFIGURATION) */}
         {/* ========================================================================= */}
         {selectedWidget.type === 'hero-slider' && (
-          <div className="space-y-4">
+          <div className="space-y-3">
             {/* Header Titles & Toggle */}
-            <div className="space-y-2.5 bg-slate-50 p-3 rounded-xl border border-slate-200">
+            <div className="space-y-2.5 bg-white p-3 rounded-[8px] border border-[#d8d8d8] shadow-2xs">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-slate-900">Section Header</span>
+                <span className="text-[11px] font-semibold uppercase tracking-[0.05em] text-[#080808]">Section Header</span>
                 <div className="flex items-center gap-1.5">
-                  <span className="text-[11px] text-slate-500">Show Header</span>
+                  <span className="text-[11px] text-[#898989]">Show Header</span>
                   <input
                     type="checkbox"
                     checked={config.heroSlider.settings.showHeading ?? true}
                     onChange={(e) => updateSliderSettings({ showHeading: e.target.checked })}
-                    className="w-4 h-4 accent-slate-900 cursor-pointer rounded"
+                    className="w-4 h-4 accent-[#080808] cursor-pointer rounded-[2px]"
                   />
                 </div>
               </div>
@@ -331,7 +337,7 @@ export const RightInspector: React.FC = () => {
               {(config.heroSlider.settings.showHeading ?? true) && (
                 <>
                   <div>
-                    <label className="text-slate-600 font-medium block mb-1">Section Title</label>
+                    <label className="text-[11px] font-medium uppercase tracking-[0.05em] text-[#363636] block mb-1">Section Title</label>
                     <input
                       type="text"
                       value={config.heroSlider.title}
@@ -344,12 +350,12 @@ export const RightInspector: React.FC = () => {
                         }))
                       }
                       placeholder="e.g. Special Highlights"
-                      className="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-900 focus:outline-none focus:border-slate-400"
+                      className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2.5 py-1.5 text-xs text-[#080808] focus:outline-none focus:border-[#080808]"
                     />
                   </div>
 
                   <div>
-                    <label className="text-slate-600 font-medium block mb-1">Subtitle</label>
+                    <label className="text-[11px] font-medium uppercase tracking-[0.05em] text-[#363636] block mb-1">Subtitle</label>
                     <input
                       type="text"
                       value={config.heroSlider.subtitle}
@@ -362,7 +368,7 @@ export const RightInspector: React.FC = () => {
                         }))
                       }
                       placeholder="e.g. Featured tours & premium rides"
-                      className="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-900 focus:outline-none focus:border-slate-400"
+                      className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2.5 py-1.5 text-xs text-[#080808] focus:outline-none focus:border-[#080808]"
                     />
                   </div>
 
@@ -381,7 +387,7 @@ export const RightInspector: React.FC = () => {
                         },
                       }));
                     }}
-                    className="w-full py-1.5 text-[11px] font-medium text-slate-600 hover:text-rose-600 bg-white hover:bg-rose-50 border border-slate-200 rounded-lg transition-colors flex items-center justify-center gap-1 shadow-2xs"
+                    className="w-full py-1.5 text-[11px] font-medium text-[#5a5a5a] hover:text-[#ff3b30] bg-white hover:bg-rose-50 border border-[#d8d8d8] rounded-[4px] transition-colors flex items-center justify-center gap-1 cursor-pointer"
                   >
                     <Trash2 className="w-3 h-3" />
                     <span>Remove Header Text</span>
@@ -391,36 +397,36 @@ export const RightInspector: React.FC = () => {
             </div>
 
             {/* Slider Playback & Layout Controls */}
-            <div className="space-y-2.5 bg-slate-50 p-3 rounded-xl border border-slate-200">
-              <span className="text-xs font-bold text-slate-900 block">Playback & Layout</span>
+            <div className="space-y-2.5 bg-white p-3 rounded-[8px] border border-[#d8d8d8] shadow-2xs">
+              <span className="text-[11px] font-semibold uppercase tracking-[0.05em] text-[#080808] block">Playback & Layout</span>
 
               {/* Full Width Edge-to-Edge Toggle */}
-              <div className="flex items-center justify-between p-2.5 rounded-xl bg-white border border-slate-200 shadow-2xs">
+              <div className="flex items-center justify-between p-2 rounded-[6px] bg-[#fbfbfb] border border-[#d8d8d8]">
                 <div>
-                  <span className="text-slate-900 font-semibold block text-xs">Full Width (Edge-to-Edge)</span>
-                  <span className="text-[10px] text-slate-500 block">Stretch banner across full screen width</span>
+                  <span className="text-[#080808] font-medium block text-xs">Full Width (Edge-to-Edge)</span>
+                  <span className="text-[10px] text-[#898989] block">Stretch banner across full screen width</span>
                 </div>
                 <input
                   type="checkbox"
                   checked={Boolean(config.heroSlider.settings.fullWidth)}
                   onChange={(e) => updateSliderSettings({ fullWidth: e.target.checked })}
-                  className="w-4 h-4 accent-slate-900 cursor-pointer rounded"
+                  className="w-4 h-4 accent-[#080808] cursor-pointer rounded-[2px]"
                 />
               </div>
 
               {/* Height Selector */}
               <div>
-                <label className="text-slate-600 block mb-1">Banner Height</label>
+                <label className="text-[11px] font-medium uppercase tracking-[0.05em] text-[#363636] block mb-1">Banner Height</label>
                 <div className="grid grid-cols-3 gap-1">
                   {(['compact', 'standard', 'tall'] as const).map((h) => (
                     <button
                       key={h}
                       type="button"
                       onClick={() => updateSliderSettings({ height: h })}
-                      className={`py-1 text-xs rounded-lg border font-medium capitalize transition-all ${
+                      className={`py-1 text-xs rounded-[4px] border font-medium capitalize transition-all cursor-pointer ${
                         (config.heroSlider.settings.height || 'standard') === h
-                          ? 'bg-slate-900 text-white border-slate-900 shadow-2xs'
-                          : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+                          ? 'bg-[#080808] text-white border-[#080808] shadow-2xs'
+                          : 'bg-white text-[#5a5a5a] border-[#d8d8d8] hover:bg-[#f5f5f5] hover:text-[#080808]'
                       }`}
                     >
                       {h}
@@ -430,19 +436,19 @@ export const RightInspector: React.FC = () => {
               </div>
 
               <div className="flex items-center justify-between pt-1">
-                <span className="text-slate-700">Autoplay Slides</span>
+                <span className="text-xs text-[#363636] font-medium">Autoplay Slides</span>
                 <input
                   type="checkbox"
                   checked={config.heroSlider.settings.autoPlay}
                   onChange={(e) => updateSliderSettings({ autoPlay: e.target.checked })}
-                  className="w-4 h-4 accent-slate-900 cursor-pointer rounded"
+                  className="w-4 h-4 accent-[#080808] cursor-pointer rounded-[2px]"
                 />
               </div>
 
               <div>
-                <div className="flex justify-between text-slate-600 mb-1">
+                <div className="flex justify-between text-[#5a5a5a] text-[11px] mb-1">
                   <span>Slide Duration</span>
-                  <span className="font-mono text-slate-900 font-semibold">{config.heroSlider.settings.interval}s</span>
+                  <span className="font-mono text-[#080808] font-medium">{config.heroSlider.settings.interval}s</span>
                 </div>
                 <input
                   type="range"
@@ -450,28 +456,28 @@ export const RightInspector: React.FC = () => {
                   max="10"
                   value={config.heroSlider.settings.interval || 4}
                   onChange={(e) => updateSliderSettings({ interval: Number(e.target.value) })}
-                  className="w-full accent-slate-900 cursor-pointer"
+                  className="w-full accent-[#080808] cursor-pointer"
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-2 pt-1">
+              <div className="grid grid-cols-2 gap-2 pt-1 border-t border-[#f0f0f0]">
                 <div>
-                  <label className="text-slate-600 block mb-1">Navigation Arrows</label>
+                  <label className="text-[11px] font-medium uppercase tracking-[0.05em] text-[#363636] block mb-1">Arrows</label>
                   <select
                     value={config.heroSlider.settings.arrows ? 'true' : 'false'}
                     onChange={(e) => updateSliderSettings({ arrows: e.target.value === 'true' })}
-                    className="w-full bg-white border border-slate-200 rounded-lg px-2 py-1 text-slate-900"
+                    className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2 py-1 text-xs text-[#080808] cursor-pointer"
                   >
                     <option value="true">Enabled</option>
                     <option value="false">Hidden</option>
                   </select>
                 </div>
                 <div>
-                  <label className="text-slate-600 block mb-1">Pagination Dots</label>
+                  <label className="text-[11px] font-medium uppercase tracking-[0.05em] text-[#363636] block mb-1">Dots</label>
                   <select
                     value={config.heroSlider.settings.dots ? 'true' : 'false'}
                     onChange={(e) => updateSliderSettings({ dots: e.target.value === 'true' })}
-                    className="w-full bg-white border border-slate-200 rounded-lg px-2 py-1 text-slate-900"
+                    className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2 py-1 text-xs text-[#080808] cursor-pointer"
                   >
                     <option value="true">Enabled</option>
                     <option value="false">Hidden</option>
@@ -483,13 +489,13 @@ export const RightInspector: React.FC = () => {
             {/* Individual Slides List */}
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-slate-900">
+                <span className="text-[11px] font-semibold uppercase tracking-[0.05em] text-[#080808]">
                   Slides Manager ({config.heroSlider.slides.length})
                 </span>
                 <button
                   type="button"
                   onClick={addSlide}
-                  className="flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-900 text-white font-semibold text-[11px] hover:bg-slate-800 transition-all active:scale-95 shadow-2xs"
+                  className="flex items-center gap-1 px-2.5 py-1.5 rounded-[4px] bg-[#080808] text-white font-medium text-xs hover:bg-[#202020] transition-colors cursor-pointer shadow-xs"
                 >
                   <Plus className="w-3 h-3" />
                   <span>Add Slide</span>
@@ -501,18 +507,18 @@ export const RightInspector: React.FC = () => {
                 return (
                   <div
                     key={idx}
-                    className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-2xs transition-all"
+                    className="bg-white border border-[#d8d8d8] rounded-[8px] overflow-hidden shadow-2xs transition-all"
                   >
                     {/* Collapsible Header */}
                     <div
                       onClick={() => setExpandedSlideIndex(isExpanded ? null : idx)}
-                      className="p-2.5 bg-slate-50/70 hover:bg-slate-100/60 cursor-pointer flex items-center justify-between border-b border-slate-100"
+                      className="p-2.5 bg-[#fbfbfb] hover:bg-[#f5f5f5] cursor-pointer flex items-center justify-between border-b border-[#d8d8d8]"
                     >
                       <div className="flex items-center gap-2 truncate pr-2">
-                        <span className="w-5 h-5 rounded-md bg-white border border-slate-200 flex items-center justify-center font-mono font-bold text-[10px] text-slate-700">
+                        <span className="w-5 h-5 rounded-[3px] bg-white border border-[#d8d8d8] flex items-center justify-center font-mono font-medium text-[10px] text-[#080808]">
                           {idx + 1}
                         </span>
-                        <span className="font-semibold text-slate-800 truncate text-[11px]">
+                        <span className="font-medium text-[#080808] truncate text-[11px]">
                           {slide.title || `Slide #${idx + 1}`}
                         </span>
                       </div>
@@ -524,12 +530,12 @@ export const RightInspector: React.FC = () => {
                             e.stopPropagation();
                             removeSlide(idx);
                           }}
-                          className="p-1 text-slate-400 hover:text-rose-600 rounded hover:bg-rose-50"
+                          className="p-1 text-[#898989] hover:text-[#ff3b30] hover:bg-rose-50 rounded-[4px] transition-colors"
                           title="Delete Slide"
                         >
                           <Trash2 className="w-3 h-3" />
                         </button>
-                        {isExpanded ? <ChevronUp className="w-3.5 h-3.5 text-slate-500" /> : <ChevronDown className="w-3.5 h-3.5 text-slate-500" />}
+                        {isExpanded ? <ChevronUp className="w-3.5 h-3.5 text-[#5a5a5a]" /> : <ChevronDown className="w-3.5 h-3.5 text-[#5a5a5a]" />}
                       </div>
                     </div>
 
@@ -537,67 +543,67 @@ export const RightInspector: React.FC = () => {
                     {isExpanded && (
                       <div className="p-3 space-y-2.5 bg-white">
                         <div>
-                          <label className="text-slate-600 font-medium block mb-1">Badge Tag</label>
+                          <label className="text-[10px] uppercase font-medium tracking-[0.05em] text-[#5a5a5a] block mb-1">Badge Tag</label>
                           <input
                             type="text"
                             value={slide.badge}
                             onChange={(e) => updateSlide(idx, { badge: e.target.value })}
                             placeholder="e.g. Executive Chauffeur"
-                            className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1 text-slate-900 text-xs"
+                            className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2.5 py-1 text-[#080808] text-xs focus:outline-none focus:border-[#080808]"
                           />
                         </div>
 
                         <div>
-                          <label className="text-slate-600 font-medium block mb-1">Headline Title</label>
+                          <label className="text-[10px] uppercase font-medium tracking-[0.05em] text-[#5a5a5a] block mb-1">Headline Title</label>
                           <input
                             type="text"
                             value={slide.title}
                             onChange={(e) => updateSlide(idx, { title: e.target.value })}
                             placeholder="Slide Title"
-                            className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1 text-slate-900 text-xs"
+                            className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2.5 py-1 text-[#080808] text-xs focus:outline-none focus:border-[#080808]"
                           />
                         </div>
 
                         <div>
-                          <label className="text-slate-600 font-medium block mb-1">Subtitle / Description</label>
+                          <label className="text-[10px] uppercase font-medium tracking-[0.05em] text-[#5a5a5a] block mb-1">Subtitle / Description</label>
                           <textarea
                             rows={2}
                             value={slide.subtitle}
                             onChange={(e) => updateSlide(idx, { subtitle: e.target.value })}
                             placeholder="Description"
-                            className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1 text-slate-900 text-xs"
+                            className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2.5 py-1 text-[#080808] text-xs focus:outline-none focus:border-[#080808] resize-none"
                           />
                         </div>
 
                         <div>
-                          <label className="text-slate-600 font-medium block mb-1">Image URL</label>
+                          <label className="text-[10px] uppercase font-medium tracking-[0.05em] text-[#5a5a5a] block mb-1">Image URL</label>
                           <input
                             type="text"
                             value={slide.imageUrl}
                             onChange={(e) => updateSlide(idx, { imageUrl: e.target.value })}
                             placeholder="https://..."
-                            className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1 text-slate-900 text-[10px] font-mono"
+                            className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2.5 py-1 text-[#080808] text-[10px] font-mono focus:outline-none focus:border-[#080808]"
                           />
                         </div>
 
                         {/* CTA Button Controls */}
-                        <div className="grid grid-cols-2 gap-2 pt-1 border-t border-slate-100">
+                        <div className="grid grid-cols-2 gap-2 pt-1 border-t border-[#f0f0f0]">
                           <div>
-                            <label className="text-slate-600 block mb-1">Button Text</label>
+                            <label className="text-[10px] uppercase font-medium tracking-[0.05em] text-[#5a5a5a] block mb-1">Button Text</label>
                             <input
                               type="text"
                               value={slide.btnText}
                               onChange={(e) => updateSlide(idx, { btnText: e.target.value })}
-                              className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 text-slate-900 text-xs"
+                              className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2 py-1 text-[#080808] text-xs focus:outline-none focus:border-[#080808]"
                             />
                           </div>
 
                           <div>
-                            <label className="text-slate-600 block mb-1">Button Action</label>
+                            <label className="text-[10px] uppercase font-medium tracking-[0.05em] text-[#5a5a5a] block mb-1">Button Action</label>
                             <select
                               value={slide.btnAction}
                               onChange={(e) => updateSlide(idx, { btnAction: e.target.value as any })}
-                              className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 text-slate-900 text-xs"
+                              className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2 py-1 text-[#080808] text-xs focus:outline-none focus:border-[#080808] cursor-pointer"
                             >
                               <option value="booking">Open Booking</option>
                               <option value="whatsapp">Chat WhatsApp</option>
@@ -609,13 +615,13 @@ export const RightInspector: React.FC = () => {
 
                         {slide.btnAction === 'custom' && (
                           <div>
-                            <label className="text-slate-600 block mb-1">Custom Link URL</label>
+                            <label className="text-[10px] uppercase font-medium tracking-[0.05em] text-[#5a5a5a] block mb-1">Custom Link URL</label>
                             <input
                               type="text"
                               value={slide.customUrl || ''}
                               onChange={(e) => updateSlide(idx, { customUrl: e.target.value })}
                               placeholder="https://..."
-                              className="w-full bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1 text-slate-900 text-xs font-mono"
+                              className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2.5 py-1 text-[#080808] text-xs font-mono focus:outline-none focus:border-[#080808]"
                             />
                           </div>
                         )}
@@ -632,81 +638,220 @@ export const RightInspector: React.FC = () => {
         {/* HERO HEADER INSPECTOR */}
         {/* ========================================================================= */}
         {selectedWidget.type === 'hero-header' && (
-          <div className="space-y-3">
+          <div className="bg-white p-3 rounded-[8px] border border-[#d8d8d8] shadow-2xs space-y-3">
             <div>
-              <label className="text-slate-700 font-medium block mb-1">Display Title / Name</label>
+              <label className="text-[11px] font-medium uppercase tracking-[0.05em] text-[#363636] block mb-1">Display Title / Name</label>
               <input
                 type="text"
                 value={config.brand.name}
                 onChange={(e) => updateBrand({ name: e.target.value })}
-                className="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-900 focus:outline-none focus:border-slate-400"
+                className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2.5 py-1.5 text-xs text-[#080808] focus:outline-none focus:border-[#080808]"
               />
             </div>
 
             <div>
-              <label className="text-slate-700 font-medium block mb-1">Tagline</label>
+              <label className="text-[11px] font-medium uppercase tracking-[0.05em] text-[#363636] block mb-1">Tagline</label>
               <textarea
                 rows={3}
                 value={config.brand.tagline}
                 onChange={(e) => updateBrand({ tagline: e.target.value })}
-                className="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-900 focus:outline-none focus:border-slate-400"
+                className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2.5 py-1.5 text-xs text-[#080808] focus:outline-none focus:border-[#080808] resize-none"
               />
             </div>
 
             <div>
-              <label className="text-slate-700 font-medium block mb-1">City / Region</label>
+              <label className="text-[11px] font-medium uppercase tracking-[0.05em] text-[#363636] block mb-1">City / Region</label>
               <input
                 type="text"
                 value={config.brand.locationText}
                 onChange={(e) => updateBrand({ locationText: e.target.value })}
-                className="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-900 focus:outline-none focus:border-slate-400"
+                className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2.5 py-1.5 text-xs text-[#080808] focus:outline-none focus:border-[#080808]"
               />
             </div>
 
             <div>
-              <label className="text-slate-700 font-medium block mb-1">Badge Text</label>
+              <label className="text-[11px] font-medium uppercase tracking-[0.05em] text-[#363636] block mb-1">Badge Text</label>
               <input
                 type="text"
                 value={config.brand.badge}
                 onChange={(e) => updateBrand({ badge: e.target.value })}
-                className="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-900 focus:outline-none focus:border-slate-400"
+                className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2.5 py-1.5 text-xs text-[#080808] focus:outline-none focus:border-[#080808]"
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-2">
+            {/* Logo Shape & Geometry */}
+            <div className="pt-2 border-t border-[#ececec] space-y-2.5">
               <div>
-                <label className="text-slate-700 font-medium block mb-1">Logo Shape</label>
-                <select
-                  value={config.brand.logoShape}
-                  onChange={(e) => updateBrand({ logoShape: e.target.value as any })}
-                  className="w-full bg-white border border-slate-200 rounded-lg px-2 py-1.5 text-slate-900"
-                >
-                  <option value="circle">Circle</option>
-                  <option value="rounded">Squircle</option>
-                  <option value="square">Square</option>
-                </select>
+                <label className="text-[11px] font-medium uppercase tracking-[0.05em] text-[#363636] block mb-1.5">
+                  Logo Shape
+                </label>
+                <div className="grid grid-cols-4 gap-1 p-0.5 bg-[#f5f5f5] rounded-[4px] border border-[#d8d8d8]">
+                  {[
+                    { id: 'circle', label: 'Circle', radius: '50%' },
+                    { id: 'squircle', label: 'Squircle', radius: '28%' },
+                    { id: 'rounded', label: 'Rounded', radius: '16px' },
+                    { id: 'square', label: 'Square', radius: '0px' },
+                  ].map((shape) => {
+                    const isSelected =
+                      config.brand.logoShape === shape.id ||
+                      (shape.id === 'circle' && (!config.brand.logoShape || config.brand.logoShape === 'circle'));
+                    return (
+                      <button
+                        key={shape.id}
+                        type="button"
+                        onClick={() =>
+                          updateBrand({
+                            logoShape: shape.id as any,
+                            logoRadius: shape.radius,
+                          })
+                        }
+                        className={`py-1.5 px-1 text-[11px] font-medium rounded-[3px] text-center transition-all cursor-pointer ${
+                          isSelected
+                            ? 'bg-white text-[#080808] border border-[#d8d8d8] shadow-2xs font-semibold'
+                            : 'text-[#5a5a5a] hover:text-[#080808]'
+                        }`}
+                      >
+                        {shape.label}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
 
+              {/* Custom Border Radius Slider */}
               <div>
-                <label className="text-slate-700 font-medium block mb-1">Logo Glow</label>
-                <select
-                  value={config.brand.logoGlow ? 'true' : 'false'}
-                  onChange={(e) => updateBrand({ logoGlow: e.target.value === 'true' })}
-                  className="w-full bg-white border border-slate-200 rounded-lg px-2 py-1.5 text-slate-900"
-                >
-                  <option value="true">Glow On</option>
-                  <option value="false">No Glow</option>
-                </select>
+                <div className="flex items-center justify-between text-[#363636] mb-1">
+                  <label className="text-[11px] font-medium uppercase tracking-[0.05em] text-[#5a5a5a]">
+                    Logo Border Radius
+                  </label>
+                  <span className="font-mono text-[10px] font-medium px-1.5 py-0.5 bg-[#f5f5f5] border border-[#d8d8d8] rounded-[3px] text-[#080808]">
+                    {config.brand.logoRadius || (config.brand.logoShape === 'square' ? '0px' : config.brand.logoShape === 'squircle' ? '28%' : config.brand.logoShape === 'rounded' ? '16px' : '50%')}
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  min="0"
+                  max="48"
+                  value={
+                    config.brand.logoRadius?.endsWith('%')
+                      ? 48
+                      : parseInt(config.brand.logoRadius || (config.brand.logoShape === 'square' ? '0' : config.brand.logoShape === 'rounded' ? '16' : '48'), 10) || 0
+                  }
+                  onChange={(e) =>
+                    updateBrand({
+                      logoShape: Number(e.target.value) === 0 ? 'square' : Number(e.target.value) >= 44 ? 'circle' : 'custom',
+                      logoRadius: Number(e.target.value) >= 44 ? '50%' : `${e.target.value}px`,
+                    })
+                  }
+                  className="w-full accent-[#080808] cursor-pointer"
+                />
+              </div>
+
+              {/* Logo Size & Border Width */}
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="text-[11px] font-medium uppercase tracking-[0.05em] text-[#363636] block mb-1">
+                    Logo Size
+                  </label>
+                  <select
+                    value={config.brand.logoSize ?? 80}
+                    onChange={(e) => updateBrand({ logoSize: Number(e.target.value) })}
+                    className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2 py-1.5 text-xs text-[#080808] cursor-pointer focus:outline-none focus:border-[#080808]"
+                  >
+                    <option value={64}>Compact (64px)</option>
+                    <option value={80}>Standard (80px)</option>
+                    <option value={96}>Large (96px)</option>
+                    <option value={112}>Extra Large (112px)</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="text-[11px] font-medium uppercase tracking-[0.05em] text-[#363636] block mb-1">
+                    Border Width
+                  </label>
+                  <select
+                    value={config.brand.logoBorderWidth ?? 2}
+                    onChange={(e) => updateBrand({ logoBorderWidth: Number(e.target.value) })}
+                    className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2 py-1.5 text-xs text-[#080808] cursor-pointer focus:outline-none focus:border-[#080808]"
+                  >
+                    <option value={0}>None (0px)</option>
+                    <option value={1}>Thin (1px)</option>
+                    <option value={2}>Standard (2px)</option>
+                    <option value={4}>Thick (4px)</option>
+                  </select>
+                </div>
+              </div>
+
+              {/* Glow & Alignment */}
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="text-[11px] font-medium uppercase tracking-[0.05em] text-[#363636] block mb-1">
+                    Logo Glow
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => updateBrand({ logoGlow: !config.brand.logoGlow })}
+                    className={`w-full py-1.5 px-2 text-xs font-medium rounded-[4px] border transition-all cursor-pointer ${
+                      config.brand.logoGlow
+                        ? 'bg-[#080808] text-white border-[#080808]'
+                        : 'bg-white text-[#5a5a5a] border-[#d8d8d8]'
+                    }`}
+                  >
+                    {config.brand.logoGlow ? 'Glow On' : 'No Glow'}
+                  </button>
+                </div>
+
+                <div>
+                  <label className="text-[11px] font-medium uppercase tracking-[0.05em] text-[#363636] block mb-1">
+                    Text Alignment
+                  </label>
+                  <div className="grid grid-cols-3 gap-1 p-0.5 bg-[#f5f5f5] rounded-[4px] border border-[#d8d8d8]">
+                    <button
+                      type="button"
+                      onClick={() => updateBrand({ alignment: 'left' })}
+                      className={`py-1 text-[11px] font-medium rounded-[3px] text-center transition-all cursor-pointer ${
+                        config.brand.alignment === 'left'
+                          ? 'bg-white text-[#080808] shadow-2xs font-semibold'
+                          : 'text-[#5a5a5a] hover:text-[#080808]'
+                      }`}
+                    >
+                      Left
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => updateBrand({ alignment: 'center' })}
+                      className={`py-1 text-[11px] font-medium rounded-[3px] text-center transition-all cursor-pointer ${
+                        (config.brand.alignment ?? 'center') === 'center'
+                          ? 'bg-white text-[#080808] shadow-2xs font-semibold'
+                          : 'text-[#5a5a5a] hover:text-[#080808]'
+                      }`}
+                    >
+                      Center
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => updateBrand({ alignment: 'right' })}
+                      className={`py-1 text-[11px] font-medium rounded-[3px] text-center transition-all cursor-pointer ${
+                        config.brand.alignment === 'right'
+                          ? 'bg-white text-[#080808] shadow-2xs font-semibold'
+                          : 'text-[#5a5a5a] hover:text-[#080808]'
+                      }`}
+                    >
+                      Right
+                    </button>
+                  </div>
+                </div>
               </div>
             </div>
 
             <div>
-              <label className="text-slate-700 font-medium block mb-1">Logo Image URL</label>
+              <label className="text-[11px] font-medium uppercase tracking-[0.05em] text-[#363636] block mb-1">Logo Image URL</label>
               <input
                 type="text"
                 value={config.brand.logoUrl}
                 onChange={(e) => updateBrand({ logoUrl: e.target.value })}
-                className="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-900 text-[11px] font-mono focus:outline-none focus:border-slate-400"
+                placeholder="https://..."
+                className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2.5 py-1.5 text-xs text-[#080808] font-mono focus:outline-none focus:border-[#080808]"
               />
             </div>
           </div>
@@ -716,44 +861,44 @@ export const RightInspector: React.FC = () => {
         {/* QUICK CONTACT ACTIONS INSPECTOR */}
         {/* ========================================================================= */}
         {selectedWidget.type === 'quick-actions' && (
-          <div className="space-y-3">
+          <div className="bg-white p-3 rounded-[8px] border border-[#d8d8d8] shadow-2xs space-y-3">
             <div>
-              <label className="text-slate-700 font-medium block mb-1">Primary Call Phone</label>
+              <label className="text-[11px] font-medium uppercase tracking-[0.05em] text-[#363636] block mb-1">Primary Call Phone</label>
               <input
                 type="text"
                 value={config.contact.primaryPhone}
                 onChange={(e) => updateContact({ primaryPhone: e.target.value })}
-                className="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-900"
+                className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2.5 py-1.5 text-xs text-[#080808] font-mono focus:outline-none focus:border-[#080808]"
               />
             </div>
 
             <div>
-              <label className="text-slate-700 font-medium block mb-1">Display Call Number</label>
+              <label className="text-[11px] font-medium uppercase tracking-[0.05em] text-[#363636] block mb-1">Display Call Number</label>
               <input
                 type="text"
                 value={config.contact.displayPhone}
                 onChange={(e) => updateContact({ displayPhone: e.target.value })}
-                className="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-900"
+                className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2.5 py-1.5 text-xs text-[#080808] focus:outline-none focus:border-[#080808]"
               />
             </div>
 
             <div>
-              <label className="text-slate-700 font-medium block mb-1">WhatsApp Number</label>
+              <label className="text-[11px] font-medium uppercase tracking-[0.05em] text-[#363636] block mb-1">WhatsApp Number</label>
               <input
                 type="text"
                 value={config.contact.whatsappPhone}
                 onChange={(e) => updateContact({ whatsappPhone: e.target.value })}
-                className="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-900"
+                className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2.5 py-1.5 text-xs text-[#080808] font-mono focus:outline-none focus:border-[#080808]"
               />
             </div>
 
             <div>
-              <label className="text-slate-700 font-medium block mb-1">Google Maps Link</label>
+              <label className="text-[11px] font-medium uppercase tracking-[0.05em] text-[#363636] block mb-1">Google Maps Link</label>
               <input
                 type="text"
                 value={config.contact.googleMapsUrl}
                 onChange={(e) => updateContact({ googleMapsUrl: e.target.value })}
-                className="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-900"
+                className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2.5 py-1.5 text-xs text-[#080808] font-mono focus:outline-none focus:border-[#080808]"
               />
             </div>
           </div>
@@ -763,11 +908,11 @@ export const RightInspector: React.FC = () => {
         {/* TAXI BOOKING INSPECTOR */}
         {/* ========================================================================= */}
         {selectedWidget.type === 'taxi-booking' && (
-          <div className="space-y-4">
+          <div className="bg-white p-3 rounded-[8px] border border-[#d8d8d8] shadow-2xs space-y-3">
             {/* Vehicles Manager */}
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-slate-900">
+                <span className="text-[11px] font-semibold uppercase tracking-[0.05em] text-[#080808]">
                   Fleet Vehicles ({config.vehicles.length})
                 </span>
                 <button
@@ -784,7 +929,7 @@ export const RightInspector: React.FC = () => {
                       config: { ...s.config, vehicles: [...s.config.vehicles, newVeh] },
                     }));
                   }}
-                  className="flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-900 text-white font-semibold text-[11px] shadow-2xs hover:bg-slate-800"
+                  className="flex items-center gap-1 px-2.5 py-1.5 rounded-[4px] bg-[#080808] text-white font-medium text-xs hover:bg-[#202020] transition-colors cursor-pointer shadow-xs"
                 >
                   <Plus className="w-3 h-3" />
                   <span>Add Car</span>
@@ -792,8 +937,8 @@ export const RightInspector: React.FC = () => {
               </div>
 
               {config.vehicles.map((veh, idx) => (
-                <div key={veh.id} className="p-2.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-                  <div className="flex justify-between items-center">
+                <div key={veh.id} className="p-2.5 rounded-[6px] bg-[#fbfbfb] border border-[#d8d8d8] space-y-2">
+                  <div className="flex justify-between items-center gap-2">
                     <input
                       type="text"
                       value={veh.name}
@@ -804,7 +949,7 @@ export const RightInspector: React.FC = () => {
                           config: { ...s.config, vehicles: newVehs },
                         }));
                       }}
-                      className="font-bold text-slate-900 bg-white border border-slate-200 rounded px-1.5 py-0.5 text-xs flex-1 mr-2"
+                      className="font-medium text-[#080808] bg-white border border-[#d8d8d8] rounded-[4px] px-2 py-1 text-xs flex-1 focus:outline-none focus:border-[#080808]"
                     />
 
                     <input
@@ -818,7 +963,7 @@ export const RightInspector: React.FC = () => {
                         }));
                       }}
                       placeholder="₹12/km"
-                      className="w-16 bg-white border border-slate-200 rounded px-1.5 py-0.5 text-right text-emerald-700 font-mono text-[10px]"
+                      className="w-20 bg-white border border-[#d8d8d8] rounded-[4px] px-2 py-1 text-right text-[#00d722] font-mono text-xs focus:outline-none focus:border-[#080808]"
                     />
 
                     <button
@@ -829,9 +974,9 @@ export const RightInspector: React.FC = () => {
                           config: { ...s.config, vehicles: newVehs },
                         }));
                       }}
-                      className="ml-1 p-1 text-slate-400 hover:text-rose-600 rounded"
+                      className="p-1 text-[#898989] hover:text-[#ff3b30] hover:bg-rose-50 rounded-[4px] transition-colors cursor-pointer"
                     >
-                      <Trash2 className="w-3 h-3" />
+                      <Trash2 className="w-3.5 h-3.5" />
                     </button>
                   </div>
 
@@ -847,7 +992,7 @@ export const RightInspector: React.FC = () => {
                         }));
                       }}
                       placeholder="e.g. 4 Seater"
-                      className="bg-white border border-slate-200 rounded px-2 py-0.5 text-[10px] text-slate-600"
+                      className="bg-white border border-[#d8d8d8] rounded-[4px] px-2 py-1 text-[11px] text-[#5a5a5a] focus:outline-none focus:border-[#080808]"
                     />
                     <input
                       type="text"
@@ -860,7 +1005,7 @@ export const RightInspector: React.FC = () => {
                         }));
                       }}
                       placeholder="e.g. 2 Bags"
-                      className="bg-white border border-slate-200 rounded px-2 py-0.5 text-[10px] text-slate-600"
+                      className="bg-white border border-[#d8d8d8] rounded-[4px] px-2 py-1 text-[11px] text-[#5a5a5a] focus:outline-none focus:border-[#080808]"
                     />
                   </div>
                 </div>
@@ -873,15 +1018,473 @@ export const RightInspector: React.FC = () => {
         {/* GOOGLE REVIEWS INSPECTOR */}
         {/* ========================================================================= */}
         {selectedWidget.type === 'google-reviews' && (
-          <div className="space-y-3">
+          <div className="bg-white p-3 rounded-[8px] border border-[#d8d8d8] shadow-2xs space-y-3.5">
             <div>
-              <label className="text-slate-700 font-medium block mb-1">Google Maps / Review URL</label>
+              <label className="text-[11px] font-medium uppercase tracking-[0.05em] text-[#363636] block mb-1">Google Maps / Review URL</label>
               <input
                 type="text"
                 value={config.contact.googleMapsUrl}
                 onChange={(e) => updateContact({ googleMapsUrl: e.target.value })}
-                className="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-900 text-xs"
+                placeholder="https://maps.google.com/..."
+                className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2.5 py-1.5 text-xs text-[#080808] font-mono focus:outline-none focus:border-[#080808]"
               />
+            </div>
+
+            <div className="grid grid-cols-2 gap-2">
+              <div>
+                <label className="text-[11px] font-medium uppercase tracking-[0.05em] text-[#363636] block mb-1">Overall Rating</label>
+                <input
+                  type="number"
+                  step="0.1"
+                  min="1"
+                  max="5"
+                  value={config.googleReviews?.overallRating ?? 4.9}
+                  onChange={(e) =>
+                    useBuilderStore.setState((s) => ({
+                      config: {
+                        ...s.config,
+                        googleReviews: {
+                          overallRating: parseFloat(e.target.value) || 5.0,
+                          totalReviews: s.config.googleReviews?.totalReviews ?? 486,
+                          items: s.config.googleReviews?.items || [],
+                        },
+                      },
+                    }))
+                  }
+                  className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2.5 py-1.5 text-xs text-[#080808] focus:outline-none focus:border-[#080808]"
+                />
+              </div>
+
+              <div>
+                <label className="text-[11px] font-medium uppercase tracking-[0.05em] text-[#363636] block mb-1">Review Count</label>
+                <input
+                  type="number"
+                  value={config.googleReviews?.totalReviews ?? 486}
+                  onChange={(e) =>
+                    useBuilderStore.setState((s) => ({
+                      config: {
+                        ...s.config,
+                        googleReviews: {
+                          overallRating: s.config.googleReviews?.overallRating ?? 4.9,
+                          totalReviews: parseInt(e.target.value, 10) || 0,
+                          items: s.config.googleReviews?.items || [],
+                        },
+                      },
+                    }))
+                  }
+                  className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2.5 py-1.5 text-xs text-[#080808] focus:outline-none focus:border-[#080808]"
+                />
+              </div>
+            </div>
+
+            <div className="pt-2 border-t border-[#ececec]">
+              <span className="text-[11px] font-medium uppercase tracking-[0.05em] text-[#5a5a5a] block mb-2">
+                Customer Testimonials ({config.googleReviews?.items?.length ?? 3})
+              </span>
+              <p className="text-[11px] text-[#898989] leading-relaxed">
+                Automatically formats as authentic verified Google cards with interactive carousel &amp; 4-color Google trust badge.
+              </p>
+            </div>
+          </div>
+        )}
+
+        {/* ========================================================================= */}
+        {/* TESTIMONIALS SLIDER INSPECTOR */}
+        {/* ========================================================================= */}
+        {selectedWidget.type === 'testimonials-slider' && (
+          <div className="bg-white p-3 rounded-[8px] border border-[#d8d8d8] shadow-2xs space-y-3.5">
+            {/* Header Titles */}
+            <div className="space-y-2">
+              <div>
+                <label className="text-[11px] font-medium uppercase tracking-[0.05em] text-[#363636] block mb-1">Section Title</label>
+                <input
+                  type="text"
+                  value={config.testimonialsSlider?.title ?? 'Customer Stories'}
+                  onChange={(e) =>
+                    useBuilderStore.setState((s) => ({
+                      config: {
+                        ...s.config,
+                        testimonialsSlider: {
+                          ...s.config.testimonialsSlider,
+                          title: e.target.value,
+                          items: s.config.testimonialsSlider?.items || [],
+                        },
+                      },
+                    }))
+                  }
+                  className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2.5 py-1.5 text-xs text-[#080808] focus:outline-none focus:border-[#080808]"
+                />
+              </div>
+
+              <div>
+                <label className="text-[11px] font-medium uppercase tracking-[0.05em] text-[#363636] block mb-1">Subtitle</label>
+                <input
+                  type="text"
+                  value={config.testimonialsSlider?.subtitle ?? 'What our clients say about their journey'}
+                  onChange={(e) =>
+                    useBuilderStore.setState((s) => ({
+                      config: {
+                        ...s.config,
+                        testimonialsSlider: {
+                          ...s.config.testimonialsSlider,
+                          subtitle: e.target.value,
+                          items: s.config.testimonialsSlider?.items || [],
+                        },
+                      },
+                    }))
+                  }
+                  className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2.5 py-1.5 text-xs text-[#080808] focus:outline-none focus:border-[#080808]"
+                />
+              </div>
+            </div>
+
+            {/* Slide Engine Controls */}
+            <div className="pt-2 border-t border-[#ececec] space-y-2.5">
+              <span className="text-[11px] font-medium uppercase tracking-[0.05em] text-[#5a5a5a] block">
+                Slide Configuration
+              </span>
+
+              {/* Slide Direction */}
+              <div>
+                <label className="text-[11px] font-medium text-[#363636] block mb-1">Slide Direction</label>
+                <div className="grid grid-cols-2 gap-1.5 p-0.5 bg-[#f5f5f5] rounded-[4px] border border-[#d8d8d8]">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      useBuilderStore.setState((s) => ({
+                        config: {
+                          ...s.config,
+                          testimonialsSlider: {
+                            ...s.config.testimonialsSlider,
+                            direction: 'left',
+                            items: s.config.testimonialsSlider?.items || [],
+                          },
+                        },
+                      }))
+                    }
+                    className={`py-1.5 px-2 text-xs font-medium rounded-[3px] flex items-center justify-center gap-1 transition-all cursor-pointer ${
+                      (config.testimonialsSlider?.direction ?? 'left') === 'left'
+                        ? 'bg-white text-[#080808] shadow-2xs'
+                        : 'text-[#5a5a5a] hover:text-[#080808]'
+                    }`}
+                  >
+                    <span>Right to Left</span>
+                    <ArrowLeft className="w-3 h-3" />
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      useBuilderStore.setState((s) => ({
+                        config: {
+                          ...s.config,
+                          testimonialsSlider: {
+                            ...s.config.testimonialsSlider,
+                            direction: 'right',
+                            items: s.config.testimonialsSlider?.items || [],
+                          },
+                        },
+                      }))
+                    }
+                    className={`py-1.5 px-2 text-xs font-medium rounded-[3px] flex items-center justify-center gap-1 transition-all cursor-pointer ${
+                      config.testimonialsSlider?.direction === 'right'
+                        ? 'bg-white text-[#080808] shadow-2xs'
+                        : 'text-[#5a5a5a] hover:text-[#080808]'
+                    }`}
+                  >
+                    <span>Left to Right</span>
+                    <ArrowRight className="w-3 h-3" />
+                  </button>
+                </div>
+              </div>
+
+              {/* Autoplay & Interval */}
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="text-[11px] font-medium text-[#363636] block mb-1">Autoplay</label>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      useBuilderStore.setState((s) => ({
+                        config: {
+                          ...s.config,
+                          testimonialsSlider: {
+                            ...s.config.testimonialsSlider,
+                            autoPlay: !(s.config.testimonialsSlider?.autoPlay ?? true),
+                            items: s.config.testimonialsSlider?.items || [],
+                          },
+                        },
+                      }))
+                    }
+                    className={`w-full py-1.5 px-2.5 text-xs font-medium rounded-[4px] border transition-all cursor-pointer ${
+                      (config.testimonialsSlider?.autoPlay ?? true)
+                        ? 'bg-[#080808] text-white border-[#080808]'
+                        : 'bg-white text-[#5a5a5a] border-[#d8d8d8]'
+                    }`}
+                  >
+                    {(config.testimonialsSlider?.autoPlay ?? true) ? 'Active' : 'Paused'}
+                  </button>
+                </div>
+
+                <div>
+                  <label className="text-[11px] font-medium text-[#363636] block mb-1">Glide Speed (sec)</label>
+                  <input
+                    type="number"
+                    min="2"
+                    max="30"
+                    value={config.testimonialsSlider?.interval ?? 5}
+                    onChange={(e) =>
+                      useBuilderStore.setState((s) => ({
+                        config: {
+                          ...s.config,
+                          testimonialsSlider: {
+                            ...s.config.testimonialsSlider,
+                            interval: parseInt(e.target.value, 10) || 5,
+                            items: s.config.testimonialsSlider?.items || [],
+                          },
+                        },
+                      }))
+                    }
+                    className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2.5 py-1.5 text-xs text-[#080808] focus:outline-none focus:border-[#080808]"
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Testimonials Items Manager */}
+            <div className="pt-2 border-t border-[#ececec] space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-medium uppercase tracking-[0.05em] text-[#5a5a5a]">
+                  Testimonials ({config.testimonialsSlider?.items?.length ?? 3})
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const newTestimonial: TestimonialItem = {
+                      id: `test-${Date.now()}`,
+                      name: 'Client Name',
+                      role: 'Verified Rider',
+                      rating: 5,
+                      comment: 'Enter client testimonial review here...',
+                      avatarInitials: 'CN',
+                      avatarBg: '#0f766e',
+                      verified: true,
+                    };
+                    useBuilderStore.setState((s) => ({
+                      config: {
+                        ...s.config,
+                        testimonialsSlider: {
+                          ...s.config.testimonialsSlider,
+                          items: [...(s.config.testimonialsSlider?.items || []), newTestimonial],
+                        },
+                      },
+                    }));
+                    setExpandedTestimonialIndex(
+                      (config.testimonialsSlider?.items?.length || 0)
+                    );
+                  }}
+                  className="inline-flex items-center gap-1 text-[11px] font-medium text-[#080808] hover:underline cursor-pointer"
+                >
+                  <Plus className="w-3 h-3" />
+                  <span>Add Review</span>
+                </button>
+              </div>
+
+              {/* Items Accordion */}
+              <div className="space-y-1.5">
+                {(config.testimonialsSlider?.items || []).map((item, idx) => (
+                  <div
+                    key={item.id}
+                    className="border border-[#d8d8d8] rounded-[6px] bg-[#fafafa] overflow-hidden"
+                  >
+                    {/* Item Header */}
+                    <div
+                      className="px-2.5 py-2 flex items-center justify-between cursor-pointer hover:bg-[#f0f0f0] transition-colors"
+                      onClick={() =>
+                        setExpandedTestimonialIndex(
+                          expandedTestimonialIndex === idx ? null : idx
+                        )
+                      }
+                    >
+                      <div className="flex items-center gap-2 min-w-0">
+                        <div
+                          className="w-5 h-5 rounded-full flex items-center justify-center text-white text-[9px] font-semibold shrink-0"
+                          style={{ backgroundColor: item.avatarBg || '#0f766e' }}
+                        >
+                          {item.avatarInitials || item.name.slice(0, 2).toUpperCase()}
+                        </div>
+                        <span className="text-xs font-medium text-[#080808] truncate">
+                          {item.name || `Testimonial ${idx + 1}`}
+                        </span>
+                      </div>
+
+                      <div className="flex items-center gap-1 shrink-0">
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            useBuilderStore.setState((s) => ({
+                              config: {
+                                ...s.config,
+                                testimonialsSlider: {
+                                  ...s.config.testimonialsSlider,
+                                  items: (s.config.testimonialsSlider?.items || []).filter(
+                                    (_, i) => i !== idx
+                                  ),
+                                },
+                              },
+                            }));
+                          }}
+                          className="p-1 text-[#898989] hover:text-[#ee1d36] transition-colors cursor-pointer"
+                          title="Delete testimonial"
+                        >
+                          <Trash2 className="w-3 h-3" />
+                        </button>
+                        {expandedTestimonialIndex === idx ? (
+                          <ChevronUp className="w-3 h-3 text-[#5a5a5a]" />
+                        ) : (
+                          <ChevronDown className="w-3 h-3 text-[#5a5a5a]" />
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Item Form Body */}
+                    {expandedTestimonialIndex === idx && (
+                      <div className="p-2.5 bg-white border-t border-[#ececec] space-y-2">
+                        <div>
+                          <label className="text-[10px] font-medium uppercase tracking-[0.05em] text-[#5a5a5a] block mb-0.5">
+                            Author Name
+                          </label>
+                          <input
+                            type="text"
+                            value={item.name}
+                            onChange={(e) => {
+                              const updated = [...(config.testimonialsSlider?.items || [])];
+                              updated[idx] = { ...updated[idx], name: e.target.value };
+                              useBuilderStore.setState((s) => ({
+                                config: {
+                                  ...s.config,
+                                  testimonialsSlider: {
+                                    ...s.config.testimonialsSlider,
+                                    items: updated,
+                                  },
+                                },
+                              }));
+                            }}
+                            className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2 py-1 text-xs text-[#080808] focus:outline-none focus:border-[#080808]"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="text-[10px] font-medium uppercase tracking-[0.05em] text-[#5a5a5a] block mb-0.5">
+                            Role / Subtitle
+                          </label>
+                          <input
+                            type="text"
+                            value={item.role}
+                            onChange={(e) => {
+                              const updated = [...(config.testimonialsSlider?.items || [])];
+                              updated[idx] = { ...updated[idx], role: e.target.value };
+                              useBuilderStore.setState((s) => ({
+                                config: {
+                                  ...s.config,
+                                  testimonialsSlider: {
+                                    ...s.config.testimonialsSlider,
+                                    items: updated,
+                                  },
+                                },
+                              }));
+                            }}
+                            className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2 py-1 text-xs text-[#080808] focus:outline-none focus:border-[#080808]"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="text-[10px] font-medium uppercase tracking-[0.05em] text-[#5a5a5a] block mb-0.5">
+                            Review Quote
+                          </label>
+                          <textarea
+                            rows={3}
+                            value={item.comment}
+                            onChange={(e) => {
+                              const updated = [...(config.testimonialsSlider?.items || [])];
+                              updated[idx] = { ...updated[idx], comment: e.target.value };
+                              useBuilderStore.setState((s) => ({
+                                config: {
+                                  ...s.config,
+                                  testimonialsSlider: {
+                                    ...s.config.testimonialsSlider,
+                                    items: updated,
+                                  },
+                                },
+                              }));
+                            }}
+                            className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2 py-1 text-xs text-[#080808] focus:outline-none focus:border-[#080808] leading-relaxed"
+                          />
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-2">
+                          <div>
+                            <label className="text-[10px] font-medium uppercase tracking-[0.05em] text-[#5a5a5a] block mb-0.5">
+                              Initials
+                            </label>
+                            <input
+                              type="text"
+                              maxLength={3}
+                              value={item.avatarInitials || ''}
+                              placeholder={item.name.slice(0, 2).toUpperCase()}
+                              onChange={(e) => {
+                                const updated = [...(config.testimonialsSlider?.items || [])];
+                                updated[idx] = { ...updated[idx], avatarInitials: e.target.value };
+                                useBuilderStore.setState((s) => ({
+                                  config: {
+                                    ...s.config,
+                                    testimonialsSlider: {
+                                      ...s.config.testimonialsSlider,
+                                      items: updated,
+                                    },
+                                  },
+                                }));
+                              }}
+                              className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2 py-1 text-xs text-[#080808] focus:outline-none focus:border-[#080808]"
+                            />
+                          </div>
+
+                          <div>
+                            <label className="text-[10px] font-medium uppercase tracking-[0.05em] text-[#5a5a5a] block mb-0.5">
+                              Rating Stars
+                            </label>
+                            <select
+                              value={item.rating || 5}
+                              onChange={(e) => {
+                                const updated = [...(config.testimonialsSlider?.items || [])];
+                                updated[idx] = {
+                                  ...updated[idx],
+                                  rating: parseInt(e.target.value, 10) || 5,
+                                };
+                                useBuilderStore.setState((s) => ({
+                                  config: {
+                                    ...s.config,
+                                    testimonialsSlider: {
+                                      ...s.config.testimonialsSlider,
+                                      items: updated,
+                                    },
+                                  },
+                                }));
+                              }}
+                              className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2 py-1 text-xs text-[#080808] focus:outline-none focus:border-[#080808]"
+                            >
+                              <option value={5}>5 Stars ★★★★★</option>
+                              <option value={4}>4 Stars ★★★★☆</option>
+                              <option value={3}>3 Stars ★★★☆☆</option>
+                            </select>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         )}
@@ -890,9 +1493,9 @@ export const RightInspector: React.FC = () => {
         {/* GALLERY INSPECTOR */}
         {/* ========================================================================= */}
         {selectedWidget.type === 'gallery' && (
-          <div className="space-y-3">
+          <div className="bg-white p-3 rounded-[8px] border border-[#d8d8d8] shadow-2xs space-y-3">
             <div>
-              <label className="text-slate-700 font-medium block mb-1">Gallery Title</label>
+              <label className="text-[11px] font-medium uppercase tracking-[0.05em] text-[#363636] block mb-1">Gallery Title</label>
               <input
                 type="text"
                 value={config.gallery?.title || ''}
@@ -908,12 +1511,12 @@ export const RightInspector: React.FC = () => {
                     },
                   }))
                 }
-                className="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-900"
+                className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2.5 py-1.5 text-xs text-[#080808] focus:outline-none focus:border-[#080808]"
               />
             </div>
 
             <div>
-              <label className="text-slate-700 font-medium block mb-1">Subtitle</label>
+              <label className="text-[11px] font-medium uppercase tracking-[0.05em] text-[#363636] block mb-1">Subtitle</label>
               <input
                 type="text"
                 value={config.gallery?.subtitle || ''}
@@ -929,14 +1532,14 @@ export const RightInspector: React.FC = () => {
                     },
                   }))
                 }
-                className="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-900"
+                className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2.5 py-1.5 text-xs text-[#080808] focus:outline-none focus:border-[#080808]"
               />
             </div>
 
-            <div className="space-y-2 pt-2">
-              <span className="text-xs font-bold text-slate-900 block">Photos ({config.gallery?.items?.length || 0})</span>
+            <div className="space-y-2 pt-1 border-t border-[#f0f0f0]">
+              <span className="text-[11px] font-semibold uppercase tracking-[0.05em] text-[#080808] block">Photos ({config.gallery?.items?.length || 0})</span>
               {config.gallery?.items?.map((item, idx) => (
-                <div key={item.id} className="p-2 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+                <div key={item.id} className="p-2 rounded-[6px] bg-[#fbfbfb] border border-[#d8d8d8] space-y-1.5">
                   <div className="flex justify-between items-center">
                     <input
                       type="text"
@@ -948,7 +1551,7 @@ export const RightInspector: React.FC = () => {
                           config: { ...s.config, gallery: { ...s.config.gallery!, items: newItems } },
                         }));
                       }}
-                      className="bg-white border border-slate-200 rounded px-1.5 py-0.5 text-xs text-slate-900 flex-1 mr-2"
+                      className="bg-white border border-[#d8d8d8] rounded-[4px] px-2 py-1 text-xs text-[#080808] flex-1 mr-2 focus:outline-none focus:border-[#080808]"
                     />
                     <button
                       type="button"
@@ -958,9 +1561,9 @@ export const RightInspector: React.FC = () => {
                           config: { ...s.config, gallery: { ...s.config.gallery!, items: newItems } },
                         }));
                       }}
-                      className="p-1 text-slate-400 hover:text-rose-600 rounded"
+                      className="p-1 text-[#898989] hover:text-[#ff3b30] hover:bg-rose-50 rounded-[4px] transition-colors cursor-pointer"
                     >
-                      <Trash2 className="w-3 h-3" />
+                      <Trash2 className="w-3.5 h-3.5" />
                     </button>
                   </div>
                   <input
@@ -973,7 +1576,7 @@ export const RightInspector: React.FC = () => {
                         config: { ...s.config, gallery: { ...s.config.gallery!, items: newItems } },
                       }));
                     }}
-                    className="w-full bg-white border border-slate-200 rounded px-2 py-0.5 text-[10px] font-mono text-slate-600"
+                    className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2 py-1 text-[10px] font-mono text-[#5a5a5a] focus:outline-none focus:border-[#080808]"
                   />
                 </div>
               ))}
@@ -985,18 +1588,18 @@ export const RightInspector: React.FC = () => {
         {/* SOCIAL & DIRECTORY LINKS INSPECTOR */}
         {/* ========================================================================= */}
         {selectedWidget.type === 'social-links' && (
-          <div className="space-y-4">
-            <div className="flex items-center justify-between pb-2 border-b border-slate-200">
+          <div className="space-y-3">
+            <div className="flex items-center justify-between pb-2 border-b border-[#d8d8d8]">
               <div>
-                <h4 className="text-xs font-bold text-slate-800">Directory & Social Links</h4>
-                <p className="text-[11px] text-slate-500">
+                <h4 className="text-[11px] font-semibold uppercase tracking-[0.05em] text-[#080808]">Directory & Social Links</h4>
+                <p className="text-[11px] text-[#898989]">
                   {socialLinks.length} {socialLinks.length === 1 ? 'link' : 'links'} configured
                 </p>
               </div>
               <button
                 type="button"
                 onClick={handleAddSocialLink}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-blue-600 hover:bg-blue-700 text-white shadow-xs transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-[4px] bg-[#080808] hover:bg-[#202020] text-white shadow-xs transition-colors cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>Add Row</span>
@@ -1004,32 +1607,32 @@ export const RightInspector: React.FC = () => {
             </div>
 
             {socialLinks.length === 0 ? (
-              <div className="text-center py-8 px-4 rounded-xl border border-dashed border-slate-300 bg-slate-50/50">
-                <p className="text-xs font-semibold text-slate-700">No links added yet</p>
-                <p className="text-[11px] text-slate-500 mt-1 mb-3">Add links to your Instagram, WhatsApp, website, phone or maps.</p>
+              <div className="text-center py-8 px-4 rounded-[8px] border border-dashed border-[#d8d8d8] bg-[#fbfbfb]">
+                <p className="text-xs font-medium text-[#080808]">No links added yet</p>
+                <p className="text-[11px] text-[#898989] mt-1 mb-3">Add links to your Instagram, WhatsApp, website, phone or maps.</p>
                 <button
                   type="button"
                   onClick={handleAddSocialLink}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-blue-600 hover:bg-blue-700 text-white shadow-xs cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-[4px] bg-[#080808] hover:bg-[#202020] text-white shadow-xs cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>Add First Row</span>
                 </button>
               </div>
             ) : (
-              <div className="space-y-3">
+              <div className="space-y-2.5">
                 {socialLinks.map((item, idx) => (
                   <div
                     key={idx}
-                    className="p-3 rounded-xl bg-slate-50 border border-slate-200/90 shadow-2xs space-y-2.5 transition-all hover:border-slate-300"
+                    className="p-3 rounded-[8px] bg-white border border-[#d8d8d8] shadow-2xs space-y-2.5 transition-colors hover:border-[#898989]"
                   >
                     {/* Row Header */}
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2 min-w-0">
-                        <div className="w-7 h-7 rounded-lg bg-white border border-slate-200 flex items-center justify-center shrink-0 shadow-2xs">
+                        <div className="w-7 h-7 rounded-[4px] bg-[#f5f5f5] border border-[#d8d8d8] flex items-center justify-center shrink-0 text-[#080808]">
                           <SocialIcon type={item.type} className="w-3.5 h-3.5" />
                         </div>
-                        <span className="text-xs font-bold text-slate-900 truncate">
+                        <span className="text-xs font-medium text-[#080808] truncate">
                           {item.label || `Link #${idx + 1}`}
                         </span>
                       </div>
@@ -1040,7 +1643,7 @@ export const RightInspector: React.FC = () => {
                           disabled={idx === 0}
                           onClick={() => handleMoveSocialLink(idx, 'up')}
                           title="Move up"
-                          className="p-1 text-slate-400 hover:text-slate-700 disabled:opacity-30 disabled:hover:text-slate-400 cursor-pointer disabled:cursor-not-allowed rounded"
+                          className="p-1 text-[#898989] hover:text-[#080808] hover:bg-[#f5f5f5] disabled:opacity-30 disabled:hover:bg-transparent cursor-pointer disabled:cursor-not-allowed rounded-[4px]"
                         >
                           <ChevronUp className="w-3.5 h-3.5" />
                         </button>
@@ -1049,7 +1652,7 @@ export const RightInspector: React.FC = () => {
                           disabled={idx === socialLinks.length - 1}
                           onClick={() => handleMoveSocialLink(idx, 'down')}
                           title="Move down"
-                          className="p-1 text-slate-400 hover:text-slate-700 disabled:opacity-30 disabled:hover:text-slate-400 cursor-pointer disabled:cursor-not-allowed rounded"
+                          className="p-1 text-[#898989] hover:text-[#080808] hover:bg-[#f5f5f5] disabled:opacity-30 disabled:hover:bg-transparent cursor-pointer disabled:cursor-not-allowed rounded-[4px]"
                         >
                           <ChevronDown className="w-3.5 h-3.5" />
                         </button>
@@ -1057,7 +1660,7 @@ export const RightInspector: React.FC = () => {
                           type="button"
                           onClick={() => handleRemoveSocialLink(idx)}
                           title="Delete row"
-                          className="p-1 text-slate-400 hover:text-rose-600 transition-colors cursor-pointer rounded ml-1"
+                          className="p-1 text-[#898989] hover:text-[#ff3b30] hover:bg-rose-50 transition-colors cursor-pointer rounded-[4px] ml-1"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -1065,15 +1668,15 @@ export const RightInspector: React.FC = () => {
                     </div>
 
                     {/* Inputs */}
-                    <div className="space-y-2 pt-1 border-t border-slate-200/60 text-xs">
+                    <div className="space-y-2 pt-2 border-t border-[#f0f0f0] text-xs">
                       {/* Icon selector */}
                       <div>
-                        <label className="text-[11px] font-semibold text-slate-600 block mb-1">
+                        <label className="text-[11px] font-medium uppercase tracking-[0.05em] text-[#363636] block mb-1">
                           Choose Icon
                         </label>
                         <div className="flex items-center gap-2">
-                          <div className="w-8 h-8 rounded-lg bg-white border border-slate-200 flex items-center justify-center shrink-0">
-                            <SocialIcon type={item.type} className="w-4 h-4" />
+                          <div className="w-7 h-7 rounded-[4px] bg-[#f5f5f5] border border-[#d8d8d8] flex items-center justify-center shrink-0 text-[#080808]">
+                            <SocialIcon type={item.type} className="w-3.5 h-3.5" />
                           </div>
                           <select
                             value={item.type || 'website'}
@@ -1090,7 +1693,7 @@ export const RightInspector: React.FC = () => {
                               }
                               handleUpdateSocialLink(idx, patch);
                             }}
-                            className="flex-1 bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 font-medium cursor-pointer focus:outline-hidden focus:ring-1 focus:ring-blue-500"
+                            className="flex-1 bg-white border border-[#d8d8d8] rounded-[4px] px-2.5 py-1.5 text-xs text-[#080808] font-medium cursor-pointer focus:outline-none focus:border-[#080808]"
                           >
                             {AVAILABLE_SOCIAL_ICONS.map((opt) => (
                               <option key={opt.id} value={opt.id}>
@@ -1103,7 +1706,7 @@ export const RightInspector: React.FC = () => {
 
                       {/* Label Input */}
                       <div>
-                        <label className="text-[11px] font-semibold text-slate-600 block mb-1">
+                        <label className="text-[11px] font-medium uppercase tracking-[0.05em] text-[#363636] block mb-1">
                           Label
                         </label>
                         <input
@@ -1111,13 +1714,13 @@ export const RightInspector: React.FC = () => {
                           value={item.label || ''}
                           placeholder="e.g. Official Website or Instagram"
                           onChange={(e) => handleUpdateSocialLink(idx, { label: e.target.value })}
-                          className="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 focus:outline-hidden focus:ring-1 focus:ring-blue-500"
+                          className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2.5 py-1.5 text-xs text-[#080808] focus:outline-none focus:border-[#080808]"
                         />
                       </div>
 
                       {/* URL Link Input */}
                       <div>
-                        <label className="text-[11px] font-semibold text-slate-600 block mb-1">
+                        <label className="text-[11px] font-medium uppercase tracking-[0.05em] text-[#363636] block mb-1">
                           Link URL
                         </label>
                         <input
@@ -1125,21 +1728,21 @@ export const RightInspector: React.FC = () => {
                           value={item.url || ''}
                           placeholder="https://... or tel:... or mailto:..."
                           onChange={(e) => handleUpdateSocialLink(idx, { url: e.target.value })}
-                          className="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-mono text-slate-800 focus:outline-hidden focus:ring-1 focus:ring-blue-500"
+                          className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2.5 py-1.5 text-xs font-mono text-[#080808] focus:outline-none focus:border-[#080808]"
                         />
                       </div>
 
                       {/* Subtitle / Handle */}
                       <div>
-                        <label className="text-[11px] font-semibold text-slate-600 block mb-1">
-                          Subtitle / Handle <span className="font-normal text-slate-400">(optional)</span>
+                        <label className="text-[11px] font-medium uppercase tracking-[0.05em] text-[#363636] block mb-1">
+                          Subtitle / Handle <span className="font-normal text-[#898989] lowercase">(optional)</span>
                         </label>
                         <input
                           type="text"
                           value={item.subtitle || ''}
-                          placeholder="e.g. @dawlabs or dawlabs.in"
+                          placeholder="e.g. @yourcompany or yourcompany.com"
                           onChange={(e) => handleUpdateSocialLink(idx, { subtitle: e.target.value })}
-                          className="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-slate-700 focus:outline-hidden focus:ring-1 focus:ring-blue-500"
+                          className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2.5 py-1.5 text-xs text-[#5a5a5a] focus:outline-none focus:border-[#080808]"
                         />
                       </div>
                     </div>
@@ -1149,7 +1752,7 @@ export const RightInspector: React.FC = () => {
                 <button
                   type="button"
                   onClick={handleAddSocialLink}
-                  className="w-full py-2 border border-dashed border-slate-300 hover:border-blue-400 hover:bg-blue-50/50 rounded-xl text-xs font-semibold text-slate-600 hover:text-blue-600 flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                  className="w-full py-2 border border-dashed border-[#d8d8d8] hover:border-[#080808] hover:bg-[#f5f5f5] rounded-[4px] text-xs font-medium text-[#5a5a5a] hover:text-[#080808] flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>Add Another Link</span>
@@ -1160,32 +1763,298 @@ export const RightInspector: React.FC = () => {
         )}
 
         {/* ========================================================================= */}
+        {/* FAQ INSPECTOR */}
+        {/* ========================================================================= */}
+        {selectedWidget.type === 'faq' && (
+          <div className="bg-white p-3 rounded-[8px] border border-[#d8d8d8] shadow-2xs space-y-3.5">
+            {/* Header Titles */}
+            <div className="space-y-2">
+              <div>
+                <label className="text-[11px] font-medium uppercase tracking-[0.05em] text-[#363636] block mb-1">Section Title</label>
+                <input
+                  type="text"
+                  value={config.faq?.title ?? 'Frequently Asked Questions'}
+                  onChange={(e) =>
+                    useBuilderStore.setState((s) => ({
+                      config: {
+                        ...s.config,
+                        faq: {
+                          ...s.config.faq,
+                          title: e.target.value,
+                          items: s.config.faq?.items || [],
+                        },
+                      },
+                    }))
+                  }
+                  className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2.5 py-1.5 text-xs text-[#080808] focus:outline-none focus:border-[#080808]"
+                />
+              </div>
+
+              <div>
+                <label className="text-[11px] font-medium uppercase tracking-[0.05em] text-[#363636] block mb-1">Subtitle</label>
+                <input
+                  type="text"
+                  value={config.faq?.subtitle ?? 'Everything you need to know about our fleet, pricing, and terms'}
+                  onChange={(e) =>
+                    useBuilderStore.setState((s) => ({
+                      config: {
+                        ...s.config,
+                        faq: {
+                          ...s.config.faq,
+                          subtitle: e.target.value,
+                          items: s.config.faq?.items || [],
+                        },
+                      },
+                    }))
+                  }
+                  className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2.5 py-1.5 text-xs text-[#080808] focus:outline-none focus:border-[#080808]"
+                />
+              </div>
+            </div>
+
+            {/* Assistance CTA Banner Settings */}
+            <div className="pt-2 border-t border-[#ececec] space-y-2">
+              <span className="text-[11px] font-medium uppercase tracking-[0.05em] text-[#5a5a5a] block">
+                Bottom Help Desk CTA
+              </span>
+              <div className="flex items-center justify-between">
+                <span className="text-xs text-[#363636]">Show Help Desk Bar</span>
+                <button
+                  type="button"
+                  onClick={() =>
+                    useBuilderStore.setState((s) => ({
+                      config: {
+                        ...s.config,
+                        faq: {
+                          ...s.config.faq,
+                          showContactCta: !(s.config.faq?.showContactCta !== false),
+                          items: s.config.faq?.items || [],
+                        },
+                      },
+                    }))
+                  }
+                  className={`px-2.5 py-1 text-xs font-medium rounded-[4px] border transition-all cursor-pointer ${
+                    config.faq?.showContactCta !== false
+                      ? 'bg-[#080808] text-white border-[#080808]'
+                      : 'bg-white text-[#5a5a5a] border-[#d8d8d8]'
+                  }`}
+                >
+                  {config.faq?.showContactCta !== false ? 'Enabled' : 'Hidden'}
+                </button>
+              </div>
+
+              {config.faq?.showContactCta !== false && (
+                <div>
+                  <label className="text-[10px] font-medium uppercase tracking-[0.05em] text-[#5a5a5a] block mb-0.5">
+                    CTA Title
+                  </label>
+                  <input
+                    type="text"
+                    value={config.faq?.ctaText ?? 'Still have questions? Chat with our team'}
+                    onChange={(e) =>
+                      useBuilderStore.setState((s) => ({
+                        config: {
+                          ...s.config,
+                          faq: {
+                            ...s.config.faq,
+                            ctaText: e.target.value,
+                            items: s.config.faq?.items || [],
+                          },
+                        },
+                      }))
+                    }
+                    className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2 py-1 text-xs text-[#080808] focus:outline-none focus:border-[#080808]"
+                  />
+                </div>
+              )}
+            </div>
+
+            {/* FAQ Questions Manager */}
+            <div className="pt-2 border-t border-[#ececec] space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-medium uppercase tracking-[0.05em] text-[#5a5a5a]">
+                  Questions ({config.faq?.items?.length ?? 5})
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const newFaq: FaqItem = {
+                      id: `faq-${Date.now()}`,
+                      question: 'New Question Title',
+                      answer: 'Enter clear, helpful answer text for your travelers here...',
+                      category: 'General',
+                    };
+                    useBuilderStore.setState((s) => ({
+                      config: {
+                        ...s.config,
+                        faq: {
+                          ...s.config.faq,
+                          items: [...(s.config.faq?.items || []), newFaq],
+                        },
+                      },
+                    }));
+                    setExpandedFaqIndex((config.faq?.items?.length || 0));
+                  }}
+                  className="inline-flex items-center gap-1 text-[11px] font-medium text-[#080808] hover:underline cursor-pointer"
+                >
+                  <Plus className="w-3 h-3" />
+                  <span>Add Question</span>
+                </button>
+              </div>
+
+              {/* Questions Accordion List */}
+              <div className="space-y-1.5">
+                {(config.faq?.items || []).map((item, idx) => (
+                  <div
+                    key={item.id}
+                    className="border border-[#d8d8d8] rounded-[6px] bg-[#fafafa] overflow-hidden"
+                  >
+                    {/* Item Header */}
+                    <div
+                      className="px-2.5 py-2 flex items-center justify-between cursor-pointer hover:bg-[#f0f0f0] transition-colors"
+                      onClick={() =>
+                        setExpandedFaqIndex(expandedFaqIndex === idx ? null : idx)
+                      }
+                    >
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span className="text-[10px] font-mono text-[#898989] shrink-0">
+                          {String(idx + 1).padStart(2, '0')}
+                        </span>
+                        <span className="text-xs font-medium text-[#080808] truncate">
+                          {item.question || `Question ${idx + 1}`}
+                        </span>
+                      </div>
+
+                      <div className="flex items-center gap-1 shrink-0">
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            useBuilderStore.setState((s) => ({
+                              config: {
+                                ...s.config,
+                                faq: {
+                                  ...s.config.faq,
+                                  items: (s.config.faq?.items || []).filter((_, i) => i !== idx),
+                                },
+                              },
+                            }));
+                          }}
+                          className="p-1 text-[#898989] hover:text-[#ee1d36] transition-colors cursor-pointer"
+                          title="Delete question"
+                        >
+                          <Trash2 className="w-3 h-3" />
+                        </button>
+                        {expandedFaqIndex === idx ? (
+                          <ChevronUp className="w-3 h-3 text-[#5a5a5a]" />
+                        ) : (
+                          <ChevronDown className="w-3 h-3 text-[#5a5a5a]" />
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Item Form Body */}
+                    {expandedFaqIndex === idx && (
+                      <div className="p-2.5 bg-white border-t border-[#ececec] space-y-2">
+                        <div>
+                          <label className="text-[10px] font-medium uppercase tracking-[0.05em] text-[#5a5a5a] block mb-0.5">
+                            Question
+                          </label>
+                          <input
+                            type="text"
+                            value={item.question}
+                            onChange={(e) => {
+                              const updated = [...(config.faq?.items || [])];
+                              updated[idx] = { ...updated[idx], question: e.target.value };
+                              useBuilderStore.setState((s) => ({
+                                config: {
+                                  ...s.config,
+                                  faq: { ...s.config.faq, items: updated },
+                                },
+                              }));
+                            }}
+                            className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2 py-1 text-xs text-[#080808] focus:outline-none focus:border-[#080808]"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="text-[10px] font-medium uppercase tracking-[0.05em] text-[#5a5a5a] block mb-0.5">
+                            Category Tag
+                          </label>
+                          <input
+                            type="text"
+                            value={item.category || ''}
+                            placeholder="e.g. Pricing & Tolls, Airport, Safety"
+                            onChange={(e) => {
+                              const updated = [...(config.faq?.items || [])];
+                              updated[idx] = { ...updated[idx], category: e.target.value };
+                              useBuilderStore.setState((s) => ({
+                                config: {
+                                  ...s.config,
+                                  faq: { ...s.config.faq, items: updated },
+                                },
+                              }));
+                            }}
+                            className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2 py-1 text-xs text-[#080808] focus:outline-none focus:border-[#080808]"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="text-[10px] font-medium uppercase tracking-[0.05em] text-[#5a5a5a] block mb-0.5">
+                            Answer
+                          </label>
+                          <textarea
+                            rows={3}
+                            value={item.answer}
+                            onChange={(e) => {
+                              const updated = [...(config.faq?.items || [])];
+                              updated[idx] = { ...updated[idx], answer: e.target.value };
+                              useBuilderStore.setState((s) => ({
+                                config: {
+                                  ...s.config,
+                                  faq: { ...s.config.faq, items: updated },
+                                },
+                              }));
+                            }}
+                            className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2 py-1 text-xs text-[#080808] focus:outline-none focus:border-[#080808] leading-relaxed"
+                          />
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ========================================================================= */}
         {/* FOOTER INSPECTOR */}
         {/* ========================================================================= */}
         {selectedWidget.type === 'footer' && (
-          <div className="space-y-3">
+          <div className="bg-white p-3 rounded-[8px] border border-[#d8d8d8] shadow-2xs space-y-3">
             <div>
-              <label className="text-slate-700 font-medium block mb-1">Secondary Helpline Phone</label>
+              <label className="text-[11px] font-medium uppercase tracking-[0.05em] text-[#363636] block mb-1">Secondary Helpline Phone</label>
               <input
                 type="text"
                 value={config.contact.secondaryPhone}
                 onChange={(e) => updateContact({ secondaryPhone: e.target.value })}
-                className="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-900"
+                className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2.5 py-1.5 text-xs text-[#080808] font-mono focus:outline-none focus:border-[#080808]"
               />
             </div>
 
             <div>
-              <label className="text-slate-700 font-medium block mb-1">Display Helpline Text</label>
+              <label className="text-[11px] font-medium uppercase tracking-[0.05em] text-[#363636] block mb-1">Display Helpline Text</label>
               <input
                 type="text"
                 value={config.contact.secondaryDisplayPhone}
                 onChange={(e) => updateContact({ secondaryDisplayPhone: e.target.value })}
-                className="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-900"
+                className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2.5 py-1.5 text-xs text-[#080808] focus:outline-none focus:border-[#080808]"
               />
             </div>
 
             <div>
-              <label className="text-slate-700 font-medium block mb-1">Agency Brand Name</label>
+              <label className="text-[11px] font-medium uppercase tracking-[0.05em] text-[#363636] block mb-1">Agency Brand Name</label>
               <input
                 type="text"
                 value={config.agencyBranding.agencyName}
@@ -1197,12 +2066,12 @@ export const RightInspector: React.FC = () => {
                     },
                   }))
                 }
-                className="w-full bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-slate-900"
+                className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2.5 py-1.5 text-xs text-[#080808] focus:outline-none focus:border-[#080808]"
               />
             </div>
 
-            <div className="flex items-center justify-between pt-1">
-              <span className="text-slate-700">Show &quot;Powered by&quot; attribution</span>
+            <div className="flex items-center justify-between pt-1 border-t border-[#f0f0f0]">
+              <span className="text-xs text-[#363636] font-medium">Show &quot;Powered by&quot; attribution</span>
               <input
                 type="checkbox"
                 checked={config.agencyBranding.showPoweredBy}
@@ -1214,7 +2083,7 @@ export const RightInspector: React.FC = () => {
                     },
                   }))
                 }
-                className="w-4 h-4 accent-slate-900 cursor-pointer rounded"
+                className="w-4 h-4 accent-[#080808] cursor-pointer rounded-[2px]"
               />
             </div>
           </div>

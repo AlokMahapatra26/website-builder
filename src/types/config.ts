@@ -11,6 +11,9 @@ export interface ThemeConfig {
   cardRadius: string;
   buttonRadius: string;
   pattern?: string;
+  bgImageUrl?: string;
+  bgImageOpacity?: number;
+  fontFamily?: string;
 }
 
 export interface BrandConfig {
@@ -20,9 +23,13 @@ export interface BrandConfig {
   locationText: string;
   badge: string;
   logoUrl: string;
-  logoShape: 'circle' | 'rounded' | 'square';
+  logoShape: 'circle' | 'rounded' | 'square' | 'squircle' | 'custom';
   logoRadius: string;
   logoGlow: boolean;
+  logoSize?: number;
+  logoBorderWidth?: number;
+  logoBorderColor?: string;
+  alignment?: 'center' | 'left' | 'right';
   theme: ThemeConfig;
 }
 
@@ -139,6 +146,8 @@ export type WidgetType =
   | 'taxi-booking'
   | 'travel-booking'
   | 'google-reviews'
+  | 'testimonials-slider'
+  | 'faq'
   | 'gallery'
   | 'social-links'
   | 'team-contacts'
@@ -180,8 +189,65 @@ export interface AppConfig {
     subtitle: string;
     members: TeamMember[];
   };
+  googleReviews?: GoogleReviewsConfig;
+  testimonialsSlider?: TestimonialsConfig;
+  faq?: FaqConfig;
   agencyBranding: AgencyBranding;
   activeWidgets: WidgetInstance[];
+}
+
+export interface GoogleReviewItem {
+  id: string;
+  author: string;
+  role?: string;
+  rating: number;
+  timeAgo: string;
+  comment: string;
+  avatarText?: string;
+  avatarBg?: string;
+}
+
+export interface GoogleReviewsConfig {
+  overallRating: number;
+  totalReviews: number;
+  badgeTitle?: string;
+  items?: GoogleReviewItem[];
+}
+
+export interface TestimonialItem {
+  id: string;
+  name: string;
+  role: string;
+  rating: number;
+  comment: string;
+  avatarUrl?: string;
+  avatarInitials?: string;
+  avatarBg?: string;
+  verified?: boolean;
+}
+
+export interface TestimonialsConfig {
+  title?: string;
+  subtitle?: string;
+  direction?: 'left' | 'right';
+  autoPlay?: boolean;
+  interval?: number;
+  items: TestimonialItem[];
+}
+
+export interface FaqItem {
+  id: string;
+  question: string;
+  answer: string;
+  category?: string;
+}
+
+export interface FaqConfig {
+  title?: string;
+  subtitle?: string;
+  showContactCta?: boolean;
+  ctaText?: string;
+  items: FaqItem[];
 }
 
 export type DeviceMode = 'phone' | 'tablet' | 'desktop';

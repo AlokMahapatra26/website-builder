@@ -10,6 +10,7 @@ import {
   MapPin,
   ExternalLink,
 } from 'lucide-react';
+import { getComputedTheme } from '../../lib/themeUtils';
 
 interface NavbarWidgetProps {
   brand: BrandConfig;
@@ -90,22 +91,35 @@ export const NavbarWidget: React.FC<NavbarWidgetProps> = ({
     setIsOpen(false);
   };
 
+  const t = getComputedTheme(theme);
+
   return (
     <nav
       ref={navRef}
       className={`w-full z-40 transition-all ${
-        navSettings.sticky ? 'sticky top-0 backdrop-blur-md bg-white/90 border-b border-slate-200/80 shadow-2xs' : 'relative bg-white border-b border-slate-200/70'
+        navSettings.sticky ? 'sticky top-0 backdrop-blur-md border-b shadow-2xs' : 'relative border-b'
       }`}
+      style={{
+        backgroundColor: t.isDark ? `${t.cardBg}f2` : 'rgba(255,255,255,0.92)',
+        borderColor: t.border,
+        color: t.text,
+      }}
     >
       <div className="max-w-6xl mx-auto px-4 h-14 flex items-center justify-between">
         {/* Brand Logo & Name */}
         <a href="#" className="flex items-center gap-2.5 group">
           {navSettings.showLogo && brand.logoUrl && (
-            <div className="w-8 h-8 rounded-full overflow-hidden bg-slate-100 border border-slate-200 shrink-0">
+            <div
+              className="w-8 h-8 rounded-full overflow-hidden border shrink-0"
+              style={{ backgroundColor: t.cardBg, borderColor: t.border }}
+            >
               <img src={brand.logoUrl} alt={brand.name} className="w-full h-full object-cover" />
             </div>
           )}
-          <span className="font-bold text-sm text-slate-900 tracking-tight group-hover:text-black transition-colors truncate max-w-[150px] sm:max-w-xs">
+          <span
+            className="font-bold text-sm tracking-tight transition-colors truncate max-w-[150px] sm:max-w-xs"
+            style={{ color: t.text }}
+          >
             {brand.shortName || brand.name}
           </span>
         </a>
@@ -117,7 +131,8 @@ export const NavbarWidget: React.FC<NavbarWidgetProps> = ({
               <a
                 key={idx}
                 href={link.href}
-                className="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors"
+                className="px-3 py-1.5 rounded-lg text-xs font-medium transition-colors hover:opacity-80"
+                style={{ color: t.muted }}
               >
                 {link.label}
               </a>
@@ -130,11 +145,12 @@ export const NavbarWidget: React.FC<NavbarWidgetProps> = ({
           {!isMobile && (
             <a
               href={getCtaHref()}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold shadow-xs active:scale-95 transition-all"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold shadow-xs active:scale-95 transition-all hover:opacity-90"
               style={{
-                backgroundColor: theme.primary,
-                color: theme.primaryContrast || '#ffffff',
-                borderRadius: theme.buttonRadius,
+                backgroundColor: t.primary,
+                color: t.primaryContrast,
+                borderRadius: t.buttonRadius,
+                boxShadow: `0 2px 8px ${t.primary}33`,
               }}
             >
               <span>{navSettings.ctaText || 'Book Now'}</span>
@@ -147,10 +163,11 @@ export const NavbarWidget: React.FC<NavbarWidgetProps> = ({
             <button
               type="button"
               onClick={() => setIsOpen(!isOpen)}
-              className="p-2 rounded-xl text-slate-700 hover:text-slate-900 hover:bg-slate-100 active:bg-slate-200 transition-colors cursor-pointer"
+              className="p-2 rounded-xl transition-colors cursor-pointer"
+              style={{ color: t.text }}
               aria-label={isOpen ? 'Close menu' : 'Open menu'}
             >
-              {isOpen ? <X className="w-5 h-5 text-slate-900" /> : <Menu className="w-5 h-5 text-slate-900" />}
+              {isOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
           )}
         </div>
@@ -158,7 +175,13 @@ export const NavbarWidget: React.FC<NavbarWidgetProps> = ({
 
       {/* Mobile Slide-Down Drawer Menu */}
       {isMobile && isOpen && (
-        <div className="border-t border-slate-100 bg-white/95 backdrop-blur-md px-4 pt-3 pb-5 space-y-3 shadow-xl animate-in slide-in-from-top-2 duration-200">
+        <div
+          className="border-t backdrop-blur-md px-4 pt-3 pb-5 space-y-3 shadow-xl animate-in slide-in-from-top-2 duration-200"
+          style={{
+            backgroundColor: t.cardBg,
+            borderColor: t.border,
+          }}
+        >
           {/* Navigation Links */}
           <div className="space-y-1">
             {navSettings.links.map((link, idx) => (
@@ -166,10 +189,11 @@ export const NavbarWidget: React.FC<NavbarWidgetProps> = ({
                 key={idx}
                 href={link.href}
                 onClick={handleLinkClick}
-                className="flex items-center justify-between p-2.5 rounded-xl text-xs font-semibold text-slate-800 hover:bg-slate-100 active:bg-slate-150 transition-colors"
+                className="flex items-center justify-between p-2.5 rounded-xl text-xs font-semibold transition-colors"
+                style={{ color: t.text }}
               >
                 <span>{link.label}</span>
-                <ExternalLink className="w-3.5 h-3.5 text-slate-400" />
+                <ExternalLink className="w-3.5 h-3.5 opacity-60" style={{ color: t.muted }} />
               </a>
             ))}
           </div>
@@ -180,9 +204,9 @@ export const NavbarWidget: React.FC<NavbarWidgetProps> = ({
             onClick={handleLinkClick}
             className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-xs font-semibold shadow-xs active:scale-95 transition-all"
             style={{
-              backgroundColor: theme.primary,
-              color: theme.primaryContrast || '#ffffff',
-              borderRadius: theme.buttonRadius,
+              backgroundColor: t.primary,
+              color: t.primaryContrast,
+              borderRadius: t.buttonRadius,
             }}
           >
             <span>{navSettings.ctaText || 'Book Ride'}</span>
@@ -190,12 +214,17 @@ export const NavbarWidget: React.FC<NavbarWidgetProps> = ({
           </a>
 
           {/* Mobile Action Buttons Strip */}
-          <div className="pt-2 border-t border-slate-100 grid grid-cols-2 gap-2">
+          <div className="pt-2 border-t grid grid-cols-2 gap-2" style={{ borderColor: t.border }}>
             <a
               href={`tel:${contact.primaryPhone}`}
-              className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-slate-100 text-slate-800 text-xs font-semibold hover:bg-slate-200 transition-colors"
+              className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-semibold border transition-colors"
+              style={{
+                backgroundColor: t.isDark ? 'rgba(255,255,255,0.06)' : '#f1f5f9',
+                borderColor: t.border,
+                color: t.text,
+              }}
             >
-              <Phone className="w-3.5 h-3.5 text-slate-600" />
+              <Phone className="w-3.5 h-3.5 opacity-70" />
               <span>Direct Call</span>
             </a>
 

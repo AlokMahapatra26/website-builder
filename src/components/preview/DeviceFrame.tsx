@@ -14,9 +14,12 @@ export const DeviceFrame: React.FC<DeviceFrameProps> = ({ mode, zoom, children }
   const { brand, socialLinks } = useBuilderStore((s) => s.config);
 
   const websiteLink = socialLinks?.find((l) => l.type === 'website')?.url;
+  const rawBrand = (brand?.shortName || brand?.name || '').toLowerCase().replace(/[^a-z0-9]/g, '');
   const domain = websiteLink && websiteLink !== 'https://'
     ? websiteLink.replace(/^https?:\/\//, '').replace(/\/$/, '')
-    : `${(brand?.shortName || 'yourbrand').toLowerCase().replace(/\s+/g, '')}.fleetportal.app`;
+    : rawBrand
+    ? `${rawBrand}.com`
+    : 'localhost:5173';
 
   // Dynamic width based on active viewport mode
   const getWidth = () => {
@@ -52,7 +55,9 @@ export const DeviceFrame: React.FC<DeviceFrameProps> = ({ mode, zoom, children }
           {/* Centered Pill Address Bar */}
           <div className="flex-1 max-w-[240px] sm:max-w-md mx-2 sm:mx-auto bg-white rounded-lg px-2.5 sm:px-3 py-1 flex items-center justify-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs text-slate-600 border border-slate-200 shadow-2xs min-w-0 transition-all">
             <Globe className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-            <span className="font-sans font-medium truncate select-all">https://{domain}</span>
+            <span className="font-sans font-medium truncate select-all">
+              {domain.startsWith('localhost') ? domain : `https://${domain}`}
+            </span>
           </div>
 
           {/* Right Spacer to keep address bar centered */}

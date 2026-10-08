@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useBuilderStore } from '../../store/useBuilderStore';
-import { HeroSlide, Vehicle, GalleryItem, TeamMember, SocialLink, NavLink, NavbarConfig, TestimonialItem, FaqItem, ContactFormConfig, FormFieldItem, FeaturesConfig, FeatureItem } from '../../types/config';
+import { HeroSlide, Vehicle, GalleryItem, GalleryConfig, TeamMember, TeamConfig, SocialLink, SocialLinksSectionConfig, PwaInstallConfig, FooterConfig, NavLink, NavbarConfig, TestimonialItem, FaqItem, ContactFormConfig, FormFieldItem, FeaturesConfig, FeatureItem, PricingConfig, PricingTier, QuickActionsConfig, TourPackage, TravelBookingConfig, ClientLogoItem, ClientsConfig } from '../../types/config';
 import { SocialIcon, AVAILABLE_SOCIAL_ICONS } from '../widgets/SocialIcon';
 import {
   Sliders,
@@ -32,6 +32,10 @@ import {
   Heart,
   Settings,
   Lock,
+  MessageCircle,
+  Mail,
+  MapPin,
+  Briefcase,
 } from 'lucide-react';
 import { FEATURE_ICON_MAP } from '../widgets/FeaturesWidget';
 
@@ -43,6 +47,7 @@ export const RightInspector: React.FC = () => {
   const [expandedFieldIndex, setExpandedFieldIndex] = useState<number | null>(null);
   const [expandedFeatureIndex, setExpandedFeatureIndex] = useState<number | null>(0);
   const [iconPickerOpenIndex, setIconPickerOpenIndex] = useState<number | null>(null);
+  const [expandedTierIndex, setExpandedTierIndex] = useState<number | null>(0);
 
   const selectedWidget = config.activeWidgets.find((w) => w.id === selectedWidgetId);
 
@@ -202,6 +207,7 @@ export const RightInspector: React.FC = () => {
     badge: 'Quick Enquiry',
     title: 'Get in Touch',
     subtitle: 'Send an enquiry and we will respond immediately on WhatsApp.',
+    fontSize: 'medium',
     responseTimeText: 'Instant WhatsApp reply',
     submitButtonText: 'Send Enquiry via WhatsApp',
     showContactInfoCard: false,
@@ -362,6 +368,184 @@ export const RightInspector: React.FC = () => {
     updated[targetIdx] = temp;
     updateFeaturesSettings({ items: updated });
     setExpandedFeatureIndex(targetIdx);
+  };
+
+  // --- PRICING HELPERS ---
+  const defaultPricingConfig: PricingConfig = {
+    badge: 'Transparent Pricing',
+    title: 'Simple, Predictable Plans',
+    subtitle: 'Choose the plan that fits your growth. Upgrade, downgrade, or cancel anytime.',
+    enableBillingToggle: true,
+    yearlyDiscountBadge: 'Save 20%',
+    tiers: [
+      {
+        id: 'tier-1',
+        name: 'Starter',
+        tagline: 'Ideal for individuals and small projects getting off the ground.',
+        priceMonthly: '19',
+        priceYearly: '15',
+        currency: '$',
+        billingPeriod: '/mo',
+        highlighted: false,
+        ctaText: 'Start Free Trial',
+        ctaUrl: '#',
+        features: [
+          'Up to 3 active projects',
+          'Standard analytics & reporting',
+          'Community & email support',
+          '99.5% uptime guarantee',
+        ],
+      },
+      {
+        id: 'tier-2',
+        name: 'Pro',
+        tagline: 'Our most popular plan for fast-moving businesses and teams.',
+        priceMonthly: '49',
+        priceYearly: '39',
+        currency: '$',
+        billingPeriod: '/mo',
+        highlighted: true,
+        badge: 'Most Popular',
+        ctaText: 'Get Started Now',
+        ctaUrl: '#',
+        features: [
+          'Unlimited active projects',
+          'Advanced analytics & audit logs',
+          'Priority 24/7 dedicated support',
+          'Custom domains & SSL included',
+          'Team collaboration (up to 10 seats)',
+        ],
+      },
+      {
+        id: 'tier-3',
+        name: 'Enterprise',
+        tagline: 'Tailored security, custom infrastructure, and dedicated support.',
+        priceMonthly: '99',
+        priceYearly: '79',
+        currency: '$',
+        billingPeriod: '/mo',
+        highlighted: false,
+        badge: 'Custom Scale',
+        ctaText: 'Contact Sales',
+        ctaUrl: '#',
+        features: [
+          'Everything in Pro plan',
+          'Unlimited team members',
+          'Dedicated account manager',
+          'Custom SLA & enterprise contracts',
+          'Single Sign-On (SSO / SAML)',
+        ],
+      },
+    ],
+  };
+
+  const pricingConfig: PricingConfig = config.pricing || defaultPricingConfig;
+
+  const updatePricingSettings = (patch: Partial<PricingConfig>) => {
+    useBuilderStore.setState((s) => ({
+      config: {
+        ...s.config,
+        pricing: {
+          ...(s.config.pricing || defaultPricingConfig),
+          ...patch,
+        },
+      },
+    }));
+  };
+
+  const updateTierItem = (index: number, patch: Partial<PricingTier>) => {
+    const updated = [...(pricingConfig.tiers || [])];
+    updated[index] = { ...updated[index], ...patch };
+    updatePricingSettings({ tiers: updated });
+  };
+
+  const addTierItem = () => {
+    const newTier: PricingTier = {
+      id: `tier-${Date.now().toString(36)}`,
+      name: 'New Plan',
+      tagline: 'Plan description and benefits',
+      priceMonthly: '29',
+      priceYearly: '24',
+      currency: '$',
+      billingPeriod: '/mo',
+      highlighted: false,
+      ctaText: 'Choose Plan',
+      ctaUrl: '#',
+      features: ['Core features included', 'Standard email support', 'Custom domain setup'],
+    };
+    const updated = [...(pricingConfig.tiers || []), newTier];
+    updatePricingSettings({ tiers: updated });
+    setExpandedTierIndex(updated.length - 1);
+  };
+
+  const removeTierItem = (index: number) => {
+    if ((pricingConfig.tiers || []).length <= 1) {
+      alert('Must have at least one pricing plan.');
+      return;
+    }
+    const updated = pricingConfig.tiers.filter((_, i) => i !== index);
+    updatePricingSettings({ tiers: updated });
+    if (expandedTierIndex === index) setExpandedTierIndex(null);
+  };
+
+  const moveTierItem = (index: number, direction: 'up' | 'down') => {
+    const tiers = pricingConfig.tiers || [];
+    const targetIdx = direction === 'up' ? index - 1 : index + 1;
+    if (targetIdx < 0 || targetIdx >= tiers.length) return;
+    const updated = [...tiers];
+    const temp = updated[index];
+    updated[index] = updated[targetIdx];
+    updated[targetIdx] = temp;
+    updatePricingSettings({ tiers: updated });
+    setExpandedTierIndex(targetIdx);
+  };
+
+  // --- QUICK CONTACT ACTIONS HELPERS ---
+  const defaultQuickActionsConfig: QuickActionsConfig = {
+    showHeading: false,
+    badge: 'Direct Connect',
+    title: 'Reach Out In Real Time',
+    subtitle: 'Connect with our team instantly via your preferred channel.',
+    layout: 'cards',
+    showStatusDot: true,
+    phone: {
+      enabled: true,
+      label: 'Call Direct',
+      subtitle: 'Available 24/7',
+      badge: 'Live',
+    },
+    whatsapp: {
+      enabled: true,
+      label: 'WhatsApp Chat',
+      subtitle: 'Instant Reply',
+      badge: 'Online',
+    },
+    email: {
+      enabled: true,
+      label: 'Send Email',
+      subtitle: 'Official Desk',
+      badge: 'Support',
+    },
+    maps: {
+      enabled: true,
+      label: 'Find Location',
+      subtitle: 'Open in Maps',
+      badge: 'Office',
+    },
+  };
+
+  const quickActionsConfig: QuickActionsConfig = config.quickActions || defaultQuickActionsConfig;
+
+  const updateQuickActionsSettings = (patch: Partial<QuickActionsConfig>) => {
+    useBuilderStore.setState((s) => ({
+      config: {
+        ...s.config,
+        quickActions: {
+          ...(s.config.quickActions || defaultQuickActionsConfig),
+          ...patch,
+        },
+      },
+    }));
   };
 
   return (
@@ -624,12 +808,45 @@ export const RightInspector: React.FC = () => {
                 </div>
               </div>
 
+              {/* Text Size Selector */}
+              <div>
+                <label className="text-[11px] font-medium uppercase tracking-[0.05em] text-[#363636] block mb-1">
+                  Slide Text Size
+                </label>
+                <div className="grid grid-cols-3 gap-1">
+                  {(['small', 'medium', 'large'] as const).map((s) => (
+                    <button
+                      key={s}
+                      type="button"
+                      onClick={() => updateSliderSettings({ fontSize: s })}
+                      className={`py-1 text-xs rounded-[4px] border font-medium capitalize transition-all cursor-pointer ${
+                        (config.heroSlider.settings.fontSize || 'medium') === s
+                          ? 'bg-[#080808] text-white border-[#080808] shadow-2xs'
+                          : 'bg-white text-[#5a5a5a] border-[#d8d8d8] hover:bg-[#f5f5f5] hover:text-[#080808]'
+                      }`}
+                    >
+                      {s}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
               <div className="flex items-center justify-between pt-1">
                 <span className="text-xs text-[#363636] font-medium">Autoplay Slides</span>
                 <input
                   type="checkbox"
                   checked={config.heroSlider.settings.autoPlay}
                   onChange={(e) => updateSliderSettings({ autoPlay: e.target.checked })}
+                  className="w-4 h-4 accent-[#080808] cursor-pointer rounded-[2px]"
+                />
+              </div>
+
+              <div className="flex items-center justify-between pt-0.5">
+                <span className="text-xs text-[#363636] font-medium">Slide Counter (01/03)</span>
+                <input
+                  type="checkbox"
+                  checked={config.heroSlider.settings.showCounter !== false}
+                  onChange={(e) => updateSliderSettings({ showCounter: e.target.checked })}
                   className="w-4 h-4 accent-[#080808] cursor-pointer rounded-[2px]"
                 />
               </div>
@@ -868,6 +1085,43 @@ export const RightInspector: React.FC = () => {
               />
             </div>
 
+            {/* Header Text Size */}
+            <div>
+              <label className="text-[11px] font-medium uppercase tracking-[0.05em] text-[#363636] block mb-1">
+                Header Text Size
+              </label>
+              <div className="grid grid-cols-3 gap-1">
+                {(['small', 'medium', 'large'] as const).map((s) => (
+                  <button
+                    key={s}
+                    type="button"
+                    onClick={() => updateBrand({ fontSize: s })}
+                    className={`py-1 text-xs rounded-[4px] border font-medium capitalize transition-all cursor-pointer ${
+                      (config.brand.fontSize || 'medium') === s
+                        ? 'bg-[#080808] text-white border-[#080808] shadow-2xs font-semibold'
+                        : 'bg-white text-[#5a5a5a] border-[#d8d8d8] hover:bg-[#f5f5f5] hover:text-[#080808]'
+                    }`}
+                  >
+                    {s}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Ambient Lighting Toggle */}
+            <div className="flex items-center justify-between pt-1">
+              <div>
+                <span className="text-xs text-[#363636] font-medium block">Ambient Glow</span>
+                <span className="text-[10px] text-[#898989]">Soft atmospheric background lighting</span>
+              </div>
+              <input
+                type="checkbox"
+                checked={config.brand.showAmbientGlow !== false}
+                onChange={(e) => updateBrand({ showAmbientGlow: e.target.checked })}
+                className="w-4 h-4 accent-[#080808] cursor-pointer rounded-[2px]"
+              />
+            </div>
+
             {/* Logo Shape & Geometry */}
             <div className="pt-2 border-t border-[#ececec] space-y-2.5">
               <div>
@@ -1050,45 +1304,373 @@ export const RightInspector: React.FC = () => {
         {/* QUICK CONTACT ACTIONS INSPECTOR */}
         {/* ========================================================================= */}
         {selectedWidget.type === 'quick-actions' && (
-          <div className="bg-white p-3 rounded-[8px] border border-[#d8d8d8] shadow-2xs space-y-3">
-            <div>
-              <label className="text-[11px] font-medium uppercase tracking-[0.05em] text-[#363636] block mb-1">Primary Call Phone</label>
-              <input
-                type="text"
-                value={config.contact.primaryPhone}
-                onChange={(e) => updateContact({ primaryPhone: e.target.value })}
-                className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2.5 py-1.5 text-xs text-[#080808] font-mono focus:outline-none focus:border-[#080808]"
-              />
+          <div className="space-y-3">
+            {/* Layout & Style Settings */}
+            <div className="bg-white p-3 rounded-[8px] border border-[#d8d8d8] shadow-2xs space-y-2.5">
+              <span className="text-[11px] font-semibold uppercase tracking-[0.05em] text-[#080808] block">
+                Layout & Style
+              </span>
+
+              {/* Layout Mode Segmented Control */}
+              <div>
+                <label className="text-[10px] font-medium uppercase tracking-[0.05em] text-[#5a5a5a] block mb-1">
+                  Display Style
+                </label>
+                <div className="grid grid-cols-3 gap-1 bg-[#f5f5f5] p-0.5 rounded-[6px] border border-[#e8e8e8]">
+                  {(['cards', 'pills', 'compact'] as const).map((mode) => (
+                    <button
+                      key={mode}
+                      type="button"
+                      onClick={() => updateQuickActionsSettings({ layout: mode })}
+                      className={`py-1 text-[11px] font-medium rounded-[4px] capitalize transition-all cursor-pointer ${
+                        (quickActionsConfig.layout || 'cards') === mode
+                          ? 'bg-white text-[#080808] shadow-2xs font-semibold'
+                          : 'text-[#5a5a5a] hover:text-[#080808]'
+                      }`}
+                    >
+                      {mode}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Pulse status indicator toggle */}
+              <div className="pt-2 border-t border-[#f0f0f0] flex items-center justify-between">
+                <div>
+                  <span className="text-xs font-medium text-[#363636] block">Live Status Indicator</span>
+                  <span className="text-[10px] text-[#898989]">Show glowing green online pulse dot</span>
+                </div>
+                <input
+                  type="checkbox"
+                  checked={quickActionsConfig.showStatusDot !== false}
+                  onChange={(e) => updateQuickActionsSettings({ showStatusDot: e.target.checked })}
+                  className="w-4 h-4 accent-[#080808] rounded-[2px] cursor-pointer"
+                />
+              </div>
+
+              {/* Show Heading Toggle */}
+              <div className="pt-2 border-t border-[#f0f0f0] flex items-center justify-between">
+                <div>
+                  <span className="text-xs font-medium text-[#363636] block">Section Heading</span>
+                  <span className="text-[10px] text-[#898989]">Show title and subtitle above buttons</span>
+                </div>
+                <input
+                  type="checkbox"
+                  checked={quickActionsConfig.showHeading ?? false}
+                  onChange={(e) => updateQuickActionsSettings({ showHeading: e.target.checked })}
+                  className="w-4 h-4 accent-[#080808] rounded-[2px] cursor-pointer"
+                />
+              </div>
+
+              {quickActionsConfig.showHeading && (
+                <div className="space-y-2 pt-2 border-t border-[#f0f0f0]">
+                  <div>
+                    <label className="text-[10px] font-medium uppercase tracking-[0.05em] text-[#5a5a5a] block mb-1">
+                      Pill Badge
+                    </label>
+                    <input
+                      type="text"
+                      value={quickActionsConfig.badge || ''}
+                      onChange={(e) => updateQuickActionsSettings({ badge: e.target.value })}
+                      placeholder="e.g. Direct Connect"
+                      className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2.5 py-1.5 text-xs text-[#080808] focus:outline-none focus:border-[#080808]"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="text-[10px] font-medium uppercase tracking-[0.05em] text-[#5a5a5a] block mb-1">
+                      Section Title
+                    </label>
+                    <input
+                      type="text"
+                      value={quickActionsConfig.title || ''}
+                      onChange={(e) => updateQuickActionsSettings({ title: e.target.value })}
+                      placeholder="e.g. Reach Out In Real Time"
+                      className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2.5 py-1.5 text-xs text-[#080808] focus:outline-none focus:border-[#080808]"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="text-[10px] font-medium uppercase tracking-[0.05em] text-[#5a5a5a] block mb-1">
+                      Subtitle
+                    </label>
+                    <input
+                      type="text"
+                      value={quickActionsConfig.subtitle || ''}
+                      onChange={(e) => updateQuickActionsSettings({ subtitle: e.target.value })}
+                      placeholder="e.g. Connect with our team instantly"
+                      className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2.5 py-1.5 text-xs text-[#080808] focus:outline-none focus:border-[#080808]"
+                    />
+                  </div>
+                </div>
+              )}
             </div>
 
-            <div>
-              <label className="text-[11px] font-medium uppercase tracking-[0.05em] text-[#363636] block mb-1">Display Call Number</label>
-              <input
-                type="text"
-                value={config.contact.displayPhone}
-                onChange={(e) => updateContact({ displayPhone: e.target.value })}
-                className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2.5 py-1.5 text-xs text-[#080808] focus:outline-none focus:border-[#080808]"
-              />
-            </div>
+            {/* Channels Configuration */}
+            <div className="bg-white p-3 rounded-[8px] border border-[#d8d8d8] shadow-2xs space-y-3">
+              <span className="text-[11px] font-semibold uppercase tracking-[0.05em] text-[#080808] block">
+                Contact Channels
+              </span>
 
-            <div>
-              <label className="text-[11px] font-medium uppercase tracking-[0.05em] text-[#363636] block mb-1">WhatsApp Number</label>
-              <input
-                type="text"
-                value={config.contact.whatsappPhone}
-                onChange={(e) => updateContact({ whatsappPhone: e.target.value })}
-                className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2.5 py-1.5 text-xs text-[#080808] font-mono focus:outline-none focus:border-[#080808]"
-              />
-            </div>
+              {/* 1. Phone Action */}
+              <div className="p-2.5 rounded-[6px] border border-[#e8e8e8] bg-[#fafafa] space-y-2">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-1.5">
+                    <Phone className="w-3.5 h-3.5 text-slate-700" />
+                    <span className="text-xs font-semibold text-[#080808]">Direct Call</span>
+                  </div>
+                  <label className="flex items-center gap-1.5 cursor-pointer">
+                    <span className="text-[10px] text-[#5a5a5a]">Enabled</span>
+                    <input
+                      type="checkbox"
+                      checked={quickActionsConfig.phone?.enabled !== false}
+                      onChange={(e) =>
+                        updateQuickActionsSettings({
+                          phone: { ...(quickActionsConfig.phone || {}), enabled: e.target.checked },
+                        })
+                      }
+                      className="w-3.5 h-3.5 accent-[#080808] rounded-[2px]"
+                    />
+                  </label>
+                </div>
 
-            <div>
-              <label className="text-[11px] font-medium uppercase tracking-[0.05em] text-[#363636] block mb-1">Google Maps Link</label>
-              <input
-                type="text"
-                value={config.contact.googleMapsUrl}
-                onChange={(e) => updateContact({ googleMapsUrl: e.target.value })}
-                className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2.5 py-1.5 text-xs text-[#080808] font-mono focus:outline-none focus:border-[#080808]"
-              />
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <label className="text-[9px] uppercase tracking-wider text-[#5a5a5a] block mb-0.5">Label</label>
+                    <input
+                      type="text"
+                      value={quickActionsConfig.phone?.label || 'Call Direct'}
+                      onChange={(e) =>
+                        updateQuickActionsSettings({
+                          phone: { ...(quickActionsConfig.phone || {}), label: e.target.value },
+                        })
+                      }
+                      className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2 py-1 text-xs text-[#080808] focus:outline-none focus:border-[#080808]"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-[9px] uppercase tracking-wider text-[#5a5a5a] block mb-0.5">Subtitle</label>
+                    <input
+                      type="text"
+                      value={quickActionsConfig.phone?.subtitle || 'Available 24/7'}
+                      onChange={(e) =>
+                        updateQuickActionsSettings({
+                          phone: { ...(quickActionsConfig.phone || {}), subtitle: e.target.value },
+                        })
+                      }
+                      className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2 py-1 text-xs text-[#080808] focus:outline-none focus:border-[#080808]"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="text-[9px] uppercase tracking-wider text-[#5a5a5a] block mb-0.5">Phone Number (tel:)</label>
+                  <input
+                    type="text"
+                    value={config.contact.primaryPhone}
+                    onChange={(e) => {
+                      updateContact({ primaryPhone: e.target.value });
+                    }}
+                    placeholder="+1 234 567 8900"
+                    className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2 py-1 text-xs text-[#080808] font-mono focus:outline-none focus:border-[#080808]"
+                  />
+                </div>
+              </div>
+
+              {/* 2. WhatsApp Action */}
+              <div className="p-2.5 rounded-[6px] border border-[#e8e8e8] bg-[#fafafa] space-y-2">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-1.5">
+                    <MessageCircle className="w-3.5 h-3.5 text-emerald-600" />
+                    <span className="text-xs font-semibold text-[#080808]">WhatsApp</span>
+                  </div>
+                  <label className="flex items-center gap-1.5 cursor-pointer">
+                    <span className="text-[10px] text-[#5a5a5a]">Enabled</span>
+                    <input
+                      type="checkbox"
+                      checked={quickActionsConfig.whatsapp?.enabled !== false}
+                      onChange={(e) =>
+                        updateQuickActionsSettings({
+                          whatsapp: { ...(quickActionsConfig.whatsapp || {}), enabled: e.target.checked },
+                        })
+                      }
+                      className="w-3.5 h-3.5 accent-[#080808] rounded-[2px]"
+                    />
+                  </label>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <label className="text-[9px] uppercase tracking-wider text-[#5a5a5a] block mb-0.5">Label</label>
+                    <input
+                      type="text"
+                      value={quickActionsConfig.whatsapp?.label || 'WhatsApp Chat'}
+                      onChange={(e) =>
+                        updateQuickActionsSettings({
+                          whatsapp: { ...(quickActionsConfig.whatsapp || {}), label: e.target.value },
+                        })
+                      }
+                      className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2 py-1 text-xs text-[#080808] focus:outline-none focus:border-[#080808]"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-[9px] uppercase tracking-wider text-[#5a5a5a] block mb-0.5">Subtitle</label>
+                    <input
+                      type="text"
+                      value={quickActionsConfig.whatsapp?.subtitle || 'Instant Reply'}
+                      onChange={(e) =>
+                        updateQuickActionsSettings({
+                          whatsapp: { ...(quickActionsConfig.whatsapp || {}), subtitle: e.target.value },
+                        })
+                      }
+                      className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2 py-1 text-xs text-[#080808] focus:outline-none focus:border-[#080808]"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="text-[9px] uppercase tracking-wider text-[#5a5a5a] block mb-0.5">WhatsApp Number (with country code)</label>
+                  <input
+                    type="text"
+                    value={config.contact.whatsappPhone}
+                    onChange={(e) => {
+                      updateContact({ whatsappPhone: e.target.value });
+                    }}
+                    placeholder="12345678900"
+                    className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2 py-1 text-xs text-[#080808] font-mono focus:outline-none focus:border-[#080808]"
+                  />
+                </div>
+              </div>
+
+              {/* 3. Email Action */}
+              <div className="p-2.5 rounded-[6px] border border-[#e8e8e8] bg-[#fafafa] space-y-2">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-1.5">
+                    <Mail className="w-3.5 h-3.5 text-blue-600" />
+                    <span className="text-xs font-semibold text-[#080808]">Email Support</span>
+                  </div>
+                  <label className="flex items-center gap-1.5 cursor-pointer">
+                    <span className="text-[10px] text-[#5a5a5a]">Enabled</span>
+                    <input
+                      type="checkbox"
+                      checked={quickActionsConfig.email?.enabled !== false}
+                      onChange={(e) =>
+                        updateQuickActionsSettings({
+                          email: { ...(quickActionsConfig.email || {}), enabled: e.target.checked },
+                        })
+                      }
+                      className="w-3.5 h-3.5 accent-[#080808] rounded-[2px]"
+                    />
+                  </label>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <label className="text-[9px] uppercase tracking-wider text-[#5a5a5a] block mb-0.5">Label</label>
+                    <input
+                      type="text"
+                      value={quickActionsConfig.email?.label || 'Send Email'}
+                      onChange={(e) =>
+                        updateQuickActionsSettings({
+                          email: { ...(quickActionsConfig.email || {}), label: e.target.value },
+                        })
+                      }
+                      className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2 py-1 text-xs text-[#080808] focus:outline-none focus:border-[#080808]"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-[9px] uppercase tracking-wider text-[#5a5a5a] block mb-0.5">Subtitle</label>
+                    <input
+                      type="text"
+                      value={quickActionsConfig.email?.subtitle || 'Official Desk'}
+                      onChange={(e) =>
+                        updateQuickActionsSettings({
+                          email: { ...(quickActionsConfig.email || {}), subtitle: e.target.value },
+                        })
+                      }
+                      className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2 py-1 text-xs text-[#080808] focus:outline-none focus:border-[#080808]"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="text-[9px] uppercase tracking-wider text-[#5a5a5a] block mb-0.5">Email Address</label>
+                  <input
+                    type="email"
+                    value={config.contact.email}
+                    onChange={(e) => {
+                      updateContact({ email: e.target.value });
+                    }}
+                    placeholder="contact@yourcompany.com"
+                    className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2 py-1 text-xs text-[#080808] font-mono focus:outline-none focus:border-[#080808]"
+                  />
+                </div>
+              </div>
+
+              {/* 4. Maps Action */}
+              <div className="p-2.5 rounded-[6px] border border-[#e8e8e8] bg-[#fafafa] space-y-2">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-1.5">
+                    <MapPin className="w-3.5 h-3.5 text-amber-600" />
+                    <span className="text-xs font-semibold text-[#080808]">Location / Maps</span>
+                  </div>
+                  <label className="flex items-center gap-1.5 cursor-pointer">
+                    <span className="text-[10px] text-[#5a5a5a]">Enabled</span>
+                    <input
+                      type="checkbox"
+                      checked={quickActionsConfig.maps?.enabled !== false}
+                      onChange={(e) =>
+                        updateQuickActionsSettings({
+                          maps: { ...(quickActionsConfig.maps || {}), enabled: e.target.checked },
+                        })
+                      }
+                      className="w-3.5 h-3.5 accent-[#080808] rounded-[2px]"
+                    />
+                  </label>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <label className="text-[9px] uppercase tracking-wider text-[#5a5a5a] block mb-0.5">Label</label>
+                    <input
+                      type="text"
+                      value={quickActionsConfig.maps?.label || 'Find Location'}
+                      onChange={(e) =>
+                        updateQuickActionsSettings({
+                          maps: { ...(quickActionsConfig.maps || {}), label: e.target.value },
+                        })
+                      }
+                      className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2 py-1 text-xs text-[#080808] focus:outline-none focus:border-[#080808]"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-[9px] uppercase tracking-wider text-[#5a5a5a] block mb-0.5">Subtitle</label>
+                    <input
+                      type="text"
+                      value={quickActionsConfig.maps?.subtitle || 'Open in Maps'}
+                      onChange={(e) =>
+                        updateQuickActionsSettings({
+                          maps: { ...(quickActionsConfig.maps || {}), subtitle: e.target.value },
+                        })
+                      }
+                      className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2 py-1 text-xs text-[#080808] focus:outline-none focus:border-[#080808]"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="text-[9px] uppercase tracking-wider text-[#5a5a5a] block mb-0.5">Google Maps URL</label>
+                  <input
+                    type="text"
+                    value={config.contact.googleMapsUrl}
+                    onChange={(e) => {
+                      updateContact({ googleMapsUrl: e.target.value });
+                    }}
+                    placeholder="https://maps.google.com"
+                    className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2 py-1 text-xs text-[#080808] font-mono focus:outline-none focus:border-[#080808]"
+                  />
+                </div>
+              </div>
             </div>
           </div>
         )}
@@ -1097,9 +1679,141 @@ export const RightInspector: React.FC = () => {
         {/* TAXI BOOKING INSPECTOR */}
         {/* ========================================================================= */}
         {selectedWidget.type === 'taxi-booking' && (
-          <div className="bg-white p-3 rounded-[8px] border border-[#d8d8d8] shadow-2xs space-y-3">
+          <div className="space-y-3">
+            {/* Header & Style Settings */}
+            <div className="bg-white p-3 rounded-[8px] border border-[#d8d8d8] shadow-2xs space-y-3">
+              <span className="text-[11px] font-semibold uppercase tracking-[0.05em] text-[#080808] block">
+                Header & Typography
+              </span>
+
+              <div>
+                <label className="text-[11px] font-medium uppercase tracking-[0.05em] text-[#363636] block mb-1">
+                  Section Title
+                </label>
+                <input
+                  type="text"
+                  value={config.taxiBooking?.title ?? 'Book Your Cab'}
+                  onChange={(e) =>
+                    useBuilderStore.setState((s) => ({
+                      config: {
+                        ...s.config,
+                        taxiBooking: {
+                          ...(s.config.taxiBooking || {}),
+                          title: e.target.value,
+                        },
+                      },
+                    }))
+                  }
+                  placeholder="e.g. Book Your Cab"
+                  className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2.5 py-1.5 text-xs text-[#080808] focus:outline-none focus:border-[#080808]"
+                />
+              </div>
+
+              <div>
+                <label className="text-[11px] font-medium uppercase tracking-[0.05em] text-[#363636] block mb-1">
+                  Subtitle
+                </label>
+                <input
+                  type="text"
+                  value={config.taxiBooking?.subtitle ?? 'Choose trip type, select vehicle & get instant WhatsApp booking confirmation.'}
+                  onChange={(e) =>
+                    useBuilderStore.setState((s) => ({
+                      config: {
+                        ...s.config,
+                        taxiBooking: {
+                          ...(s.config.taxiBooking || {}),
+                          subtitle: e.target.value,
+                        },
+                      },
+                    }))
+                  }
+                  placeholder="e.g. Choose trip type, select vehicle & get instant confirmation"
+                  className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2.5 py-1.5 text-xs text-[#080808] focus:outline-none focus:border-[#080808]"
+                />
+              </div>
+
+              <div>
+                <label className="text-[11px] font-medium uppercase tracking-[0.05em] text-[#363636] block mb-1">
+                  Badge Text
+                </label>
+                <input
+                  type="text"
+                  value={config.taxiBooking?.badge ?? 'Instant Quote'}
+                  onChange={(e) =>
+                    useBuilderStore.setState((s) => ({
+                      config: {
+                        ...s.config,
+                        taxiBooking: {
+                          ...(s.config.taxiBooking || {}),
+                          badge: e.target.value,
+                        },
+                      },
+                    }))
+                  }
+                  placeholder="e.g. Instant Quote"
+                  className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2.5 py-1.5 text-xs text-[#080808] focus:outline-none focus:border-[#080808]"
+                />
+              </div>
+
+              {/* Text Size Selector */}
+              <div>
+                <label className="text-[11px] font-medium uppercase tracking-[0.05em] text-[#363636] block mb-1">
+                  Text Size
+                </label>
+                <div className="grid grid-cols-3 gap-1">
+                  {(['small', 'medium', 'large'] as const).map((s) => (
+                    <button
+                      key={s}
+                      type="button"
+                      onClick={() =>
+                        useBuilderStore.setState((state) => ({
+                          config: {
+                            ...state.config,
+                            taxiBooking: {
+                              ...(state.config.taxiBooking || {}),
+                              fontSize: s,
+                            },
+                          },
+                        }))
+                      }
+                      className={`py-1 text-xs rounded-[4px] border font-medium capitalize transition-all cursor-pointer ${
+                        (config.taxiBooking?.fontSize || 'medium') === s
+                          ? 'bg-[#080808] text-white border-[#080808] shadow-2xs font-semibold'
+                          : 'bg-white text-[#5a5a5a] border-[#d8d8d8] hover:bg-[#f5f5f5] hover:text-[#080808]'
+                      }`}
+                    >
+                      {s}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <label className="text-[11px] font-medium uppercase tracking-[0.05em] text-[#363636] block mb-1">
+                  Button Text
+                </label>
+                <input
+                  type="text"
+                  value={config.taxiBooking?.submitButtonText ?? 'Request Quote via WhatsApp'}
+                  onChange={(e) =>
+                    useBuilderStore.setState((s) => ({
+                      config: {
+                        ...s.config,
+                        taxiBooking: {
+                          ...(s.config.taxiBooking || {}),
+                          submitButtonText: e.target.value,
+                        },
+                      },
+                    }))
+                  }
+                  placeholder="e.g. Request Quote via WhatsApp"
+                  className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2.5 py-1.5 text-xs text-[#080808] focus:outline-none focus:border-[#080808]"
+                />
+              </div>
+            </div>
+
             {/* Vehicles Manager */}
-            <div className="space-y-2">
+            <div className="bg-white p-3 rounded-[8px] border border-[#d8d8d8] shadow-2xs space-y-2">
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-semibold uppercase tracking-[0.05em] text-[#080808]">
                   Fleet Vehicles ({config.vehicles.length})
@@ -1194,6 +1908,290 @@ export const RightInspector: React.FC = () => {
                         }));
                       }}
                       placeholder="e.g. 2 Bags"
+                      className="bg-white border border-[#d8d8d8] rounded-[4px] px-2 py-1 text-[11px] text-[#5a5a5a] focus:outline-none focus:border-[#080808]"
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* ========================================================================= */}
+        {/* TOUR PACKAGES ENQUIRY INSPECTOR */}
+        {/* ========================================================================= */}
+        {selectedWidget.type === 'travel-booking' && (
+          <div className="space-y-3">
+            {/* Header & Typography */}
+            <div className="bg-white p-3 rounded-[8px] border border-[#d8d8d8] shadow-2xs space-y-3">
+              <span className="text-[11px] font-semibold uppercase tracking-[0.05em] text-[#080808] block">
+                Header & Typography
+              </span>
+
+              <div>
+                <label className="text-[11px] font-medium uppercase tracking-[0.05em] text-[#363636] block mb-1">
+                  Section Title
+                </label>
+                <input
+                  type="text"
+                  value={config.travelBooking?.title ?? 'Tour Packages Enquiry'}
+                  onChange={(e) =>
+                    useBuilderStore.setState((s) => ({
+                      config: {
+                        ...s.config,
+                        travelBooking: {
+                          ...(s.config.travelBooking || {}),
+                          title: e.target.value,
+                          packages: s.config.travelBooking?.packages || [],
+                        },
+                      },
+                    }))
+                  }
+                  placeholder="e.g. Tour Packages Enquiry"
+                  className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2.5 py-1.5 text-xs text-[#080808] focus:outline-none focus:border-[#080808]"
+                />
+              </div>
+
+              <div>
+                <label className="text-[11px] font-medium uppercase tracking-[0.05em] text-[#363636] block mb-1">
+                  Subtitle
+                </label>
+                <input
+                  type="text"
+                  value={config.travelBooking?.subtitle ?? 'Choose your dream destination or customize an all-inclusive vacation package.'}
+                  onChange={(e) =>
+                    useBuilderStore.setState((s) => ({
+                      config: {
+                        ...s.config,
+                        travelBooking: {
+                          ...(s.config.travelBooking || {}),
+                          subtitle: e.target.value,
+                          packages: s.config.travelBooking?.packages || [],
+                        },
+                      },
+                    }))
+                  }
+                  placeholder="e.g. Choose your dream destination or customize a vacation package"
+                  className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2.5 py-1.5 text-xs text-[#080808] focus:outline-none focus:border-[#080808]"
+                />
+              </div>
+
+              <div>
+                <label className="text-[11px] font-medium uppercase tracking-[0.05em] text-[#363636] block mb-1">
+                  Badge Text
+                </label>
+                <input
+                  type="text"
+                  value={config.travelBooking?.badge ?? 'Curated Holidays'}
+                  onChange={(e) =>
+                    useBuilderStore.setState((s) => ({
+                      config: {
+                        ...s.config,
+                        travelBooking: {
+                          ...(s.config.travelBooking || {}),
+                          badge: e.target.value,
+                          packages: s.config.travelBooking?.packages || [],
+                        },
+                      },
+                    }))
+                  }
+                  placeholder="e.g. Curated Holidays"
+                  className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2.5 py-1.5 text-xs text-[#080808] focus:outline-none focus:border-[#080808]"
+                />
+              </div>
+
+              {/* Text Size Selector */}
+              <div>
+                <label className="text-[11px] font-medium uppercase tracking-[0.05em] text-[#363636] block mb-1">
+                  Text Size
+                </label>
+                <div className="grid grid-cols-3 gap-1">
+                  {(['small', 'medium', 'large'] as const).map((s) => (
+                    <button
+                      key={s}
+                      type="button"
+                      onClick={() =>
+                        useBuilderStore.setState((state) => ({
+                          config: {
+                            ...state.config,
+                            travelBooking: {
+                              ...(state.config.travelBooking || {}),
+                              fontSize: s,
+                              packages: state.config.travelBooking?.packages || [],
+                            },
+                          },
+                        }))
+                      }
+                      className={`py-1 text-xs rounded-[4px] border font-medium capitalize transition-all cursor-pointer ${
+                        (config.travelBooking?.fontSize || 'medium') === s
+                          ? 'bg-[#080808] text-white border-[#080808] shadow-2xs font-semibold'
+                          : 'bg-white text-[#5a5a5a] border-[#d8d8d8] hover:bg-[#f5f5f5] hover:text-[#080808]'
+                      }`}
+                    >
+                      {s}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <label className="text-[11px] font-medium uppercase tracking-[0.05em] text-[#363636] block mb-1">
+                  WhatsApp Button Text
+                </label>
+                <input
+                  type="text"
+                  value={config.travelBooking?.submitButtonText ?? 'Plan My Custom Tour on WhatsApp'}
+                  onChange={(e) =>
+                    useBuilderStore.setState((s) => ({
+                      config: {
+                        ...s.config,
+                        travelBooking: {
+                          ...(s.config.travelBooking || {}),
+                          submitButtonText: e.target.value,
+                          packages: s.config.travelBooking?.packages || [],
+                        },
+                      },
+                    }))
+                  }
+                  placeholder="e.g. Plan My Custom Tour on WhatsApp"
+                  className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2.5 py-1.5 text-xs text-[#080808] focus:outline-none focus:border-[#080808]"
+                />
+              </div>
+            </div>
+
+            {/* Tour Packages Manager */}
+            <div className="bg-white p-3 rounded-[8px] border border-[#d8d8d8] shadow-2xs space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-semibold uppercase tracking-[0.05em] text-[#080808]">
+                  Tour Packages ({(config.travelBooking?.packages || []).length})
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const newPkg: TourPackage = {
+                      id: `pkg-${Date.now().toString().slice(-4)}`,
+                      name: 'Golden Triangle Circuit',
+                      duration: '5N / 6D',
+                      price: '₹18,999',
+                      badge: 'Trending',
+                    };
+                    const curPkgs = config.travelBooking?.packages || [];
+                    useBuilderStore.setState((s) => ({
+                      config: {
+                        ...s.config,
+                        travelBooking: {
+                          ...(s.config.travelBooking || {}),
+                          packages: [...curPkgs, newPkg],
+                        },
+                      },
+                    }));
+                  }}
+                  className="flex items-center gap-1 px-2.5 py-1.5 rounded-[4px] bg-[#080808] text-white font-medium text-xs hover:bg-[#202020] transition-colors cursor-pointer shadow-xs"
+                >
+                  <Plus className="w-3 h-3" />
+                  <span>Add Package</span>
+                </button>
+              </div>
+
+              {(config.travelBooking?.packages || []).map((pkg, idx) => (
+                <div key={pkg.id} className="p-2.5 rounded-[6px] bg-[#fbfbfb] border border-[#d8d8d8] space-y-2">
+                  <div className="flex justify-between items-center gap-2">
+                    <input
+                      type="text"
+                      value={pkg.name}
+                      onChange={(e) => {
+                        const newPkgs = [...(config.travelBooking?.packages || [])];
+                        newPkgs[idx] = { ...newPkgs[idx], name: e.target.value };
+                        useBuilderStore.setState((s) => ({
+                          config: {
+                            ...s.config,
+                            travelBooking: {
+                              ...(s.config.travelBooking || {}),
+                              packages: newPkgs,
+                            },
+                          },
+                        }));
+                      }}
+                      className="font-medium text-[#080808] bg-white border border-[#d8d8d8] rounded-[4px] px-2 py-1 text-xs flex-1 focus:outline-none focus:border-[#080808]"
+                    />
+
+                    <input
+                      type="text"
+                      value={pkg.price}
+                      onChange={(e) => {
+                        const newPkgs = [...(config.travelBooking?.packages || [])];
+                        newPkgs[idx] = { ...newPkgs[idx], price: e.target.value };
+                        useBuilderStore.setState((s) => ({
+                          config: {
+                            ...s.config,
+                            travelBooking: {
+                              ...(s.config.travelBooking || {}),
+                              packages: newPkgs,
+                            },
+                          },
+                        }));
+                      }}
+                      placeholder="₹9,999"
+                      className="w-20 bg-white border border-[#d8d8d8] rounded-[4px] px-2 py-1 text-right text-[#00d722] font-mono text-xs focus:outline-none focus:border-[#080808]"
+                    />
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const newPkgs = (config.travelBooking?.packages || []).filter((_, i) => i !== idx);
+                        useBuilderStore.setState((s) => ({
+                          config: {
+                            ...s.config,
+                            travelBooking: {
+                              ...(s.config.travelBooking || {}),
+                              packages: newPkgs,
+                            },
+                          },
+                        }));
+                      }}
+                      className="p-1 text-[#898989] hover:text-[#ff3b30] hover:bg-rose-50 rounded-[4px] transition-colors cursor-pointer"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-2">
+                    <input
+                      type="text"
+                      value={pkg.duration}
+                      onChange={(e) => {
+                        const newPkgs = [...(config.travelBooking?.packages || [])];
+                        newPkgs[idx] = { ...newPkgs[idx], duration: e.target.value };
+                        useBuilderStore.setState((s) => ({
+                          config: {
+                            ...s.config,
+                            travelBooking: {
+                              ...(s.config.travelBooking || {}),
+                              packages: newPkgs,
+                            },
+                          },
+                        }));
+                      }}
+                      placeholder="e.g. 3N / 4D"
+                      className="bg-white border border-[#d8d8d8] rounded-[4px] px-2 py-1 text-[11px] text-[#5a5a5a] focus:outline-none focus:border-[#080808]"
+                    />
+                    <input
+                      type="text"
+                      value={pkg.badge || ''}
+                      onChange={(e) => {
+                        const newPkgs = [...(config.travelBooking?.packages || [])];
+                        newPkgs[idx] = { ...newPkgs[idx], badge: e.target.value };
+                        useBuilderStore.setState((s) => ({
+                          config: {
+                            ...s.config,
+                            travelBooking: {
+                              ...(s.config.travelBooking || {}),
+                              packages: newPkgs,
+                            },
+                          },
+                        }));
+                      }}
+                      placeholder="Badge (e.g. Popular)"
                       className="bg-white border border-[#d8d8d8] rounded-[4px] px-2 py-1 text-[11px] text-[#5a5a5a] focus:outline-none focus:border-[#080808]"
                     />
                   </div>
@@ -1682,93 +2680,266 @@ export const RightInspector: React.FC = () => {
         {/* GALLERY INSPECTOR */}
         {/* ========================================================================= */}
         {selectedWidget.type === 'gallery' && (
-          <div className="bg-white p-3 rounded-[8px] border border-[#d8d8d8] shadow-2xs space-y-3">
-            <div>
-              <label className="text-[11px] font-medium uppercase tracking-[0.05em] text-[#363636] block mb-1">Gallery Title</label>
-              <input
-                type="text"
-                value={config.gallery?.title || ''}
-                onChange={(e) =>
-                  useBuilderStore.setState((s) => ({
-                    config: {
-                      ...s.config,
-                      gallery: {
-                        title: e.target.value,
-                        subtitle: s.config.gallery?.subtitle || '',
-                        items: s.config.gallery?.items || [],
-                      },
-                    },
-                  }))
-                }
-                className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2.5 py-1.5 text-xs text-[#080808] focus:outline-none focus:border-[#080808]"
-              />
-            </div>
+          <div className="space-y-3.5">
+            {/* Header & Typography Settings */}
+            <div className="bg-white p-3 rounded-[8px] border border-[#d8d8d8] shadow-2xs space-y-2.5">
+              <span className="text-[11px] font-semibold uppercase tracking-[0.05em] text-[#080808] block">
+                Header & Typography
+              </span>
 
-            <div>
-              <label className="text-[11px] font-medium uppercase tracking-[0.05em] text-[#363636] block mb-1">Subtitle</label>
-              <input
-                type="text"
-                value={config.gallery?.subtitle || ''}
-                onChange={(e) =>
-                  useBuilderStore.setState((s) => ({
-                    config: {
-                      ...s.config,
-                      gallery: {
-                        title: s.config.gallery?.title || '',
-                        subtitle: e.target.value,
-                        items: s.config.gallery?.items || [],
-                      },
-                    },
-                  }))
-                }
-                className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2.5 py-1.5 text-xs text-[#080808] focus:outline-none focus:border-[#080808]"
-              />
-            </div>
-
-            <div className="space-y-2 pt-1 border-t border-[#f0f0f0]">
-              <span className="text-[11px] font-semibold uppercase tracking-[0.05em] text-[#080808] block">Photos ({config.gallery?.items?.length || 0})</span>
-              {config.gallery?.items?.map((item, idx) => (
-                <div key={item.id} className="p-2 rounded-[6px] bg-[#fbfbfb] border border-[#d8d8d8] space-y-1.5">
-                  <div className="flex justify-between items-center">
-                    <input
-                      type="text"
-                      value={item.title}
-                      onChange={(e) => {
-                        const newItems = [...(config.gallery?.items || [])];
-                        newItems[idx].title = e.target.value;
-                        useBuilderStore.setState((s) => ({
-                          config: { ...s.config, gallery: { ...s.config.gallery!, items: newItems } },
-                        }));
-                      }}
-                      className="bg-white border border-[#d8d8d8] rounded-[4px] px-2 py-1 text-xs text-[#080808] flex-1 mr-2 focus:outline-none focus:border-[#080808]"
-                    />
+              {/* Text Size Selector */}
+              <div>
+                <label className="text-[10px] font-medium uppercase tracking-[0.05em] text-[#5a5a5a] block mb-1">
+                  Text Size
+                </label>
+                <div className="grid grid-cols-3 gap-1">
+                  {(['small', 'medium', 'large'] as const).map((s) => (
                     <button
+                      key={s}
                       type="button"
-                      onClick={() => {
-                        const newItems = config.gallery!.items.filter((_, i) => i !== idx);
-                        useBuilderStore.setState((s) => ({
-                          config: { ...s.config, gallery: { ...s.config.gallery!, items: newItems } },
-                        }));
-                      }}
-                      className="p-1 text-[#898989] hover:text-[#ff3b30] hover:bg-rose-50 rounded-[4px] transition-colors cursor-pointer"
+                      onClick={() =>
+                        useBuilderStore.setState((state) => ({
+                          config: {
+                            ...state.config,
+                            gallery: {
+                              ...(state.config.gallery || { title: 'Fleet & Destinations', subtitle: '', items: [] }),
+                              fontSize: s,
+                            },
+                          },
+                        }))
+                      }
+                      className={`py-1 text-xs rounded-[4px] border font-medium capitalize transition-all cursor-pointer ${
+                        (config.gallery?.fontSize || 'medium') === s
+                          ? 'bg-[#080808] text-white border-[#080808] shadow-2xs font-semibold'
+                          : 'bg-white text-[#5a5a5a] border-[#d8d8d8] hover:bg-[#f5f5f5] hover:text-[#080808]'
+                      }`}
                     >
-                      <Trash2 className="w-3.5 h-3.5" />
+                      {s}
                     </button>
-                  </div>
-                  <input
-                    type="text"
-                    value={item.imageUrl}
-                    onChange={(e) => {
-                      const newItems = [...(config.gallery?.items || [])];
-                      newItems[idx].imageUrl = e.target.value;
-                      useBuilderStore.setState((s) => ({
-                        config: { ...s.config, gallery: { ...s.config.gallery!, items: newItems } },
-                      }));
-                    }}
-                    className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2 py-1 text-[10px] font-mono text-[#5a5a5a] focus:outline-none focus:border-[#080808]"
-                  />
+                  ))}
                 </div>
-              ))}
+              </div>
+
+              {/* Grid Columns Selector */}
+              <div>
+                <label className="text-[10px] font-medium uppercase tracking-[0.05em] text-[#5a5a5a] block mb-1">
+                  Grid Columns (Desktop)
+                </label>
+                <div className="grid grid-cols-3 gap-1">
+                  {([2, 3, 4] as const).map((cols) => (
+                    <button
+                      key={cols}
+                      type="button"
+                      onClick={() =>
+                        useBuilderStore.setState((state) => ({
+                          config: {
+                            ...state.config,
+                            gallery: {
+                              ...(state.config.gallery || { title: 'Fleet & Destinations', subtitle: '', items: [] }),
+                              columns: cols,
+                            },
+                          },
+                        }))
+                      }
+                      className={`py-1 text-xs rounded-[4px] border font-medium transition-all cursor-pointer ${
+                        (config.gallery?.columns || 3) === cols
+                          ? 'bg-[#080808] text-white border-[#080808] shadow-2xs font-semibold'
+                          : 'bg-white text-[#5a5a5a] border-[#d8d8d8] hover:bg-[#f5f5f5] hover:text-[#080808]'
+                      }`}
+                    >
+                      {cols} Cols
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <label className="text-[10px] font-medium uppercase tracking-[0.05em] text-[#5a5a5a] block mb-1">
+                  Status Badge Text
+                </label>
+                <input
+                  type="text"
+                  value={config.gallery?.badge || ''}
+                  onChange={(e) =>
+                    useBuilderStore.setState((s) => ({
+                      config: {
+                        ...s.config,
+                        gallery: {
+                          ...(s.config.gallery || { title: 'Fleet & Destinations', subtitle: '', items: [] }),
+                          badge: e.target.value,
+                        },
+                      },
+                    }))
+                  }
+                  placeholder="e.g. Visual Showcase"
+                  className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2.5 py-1.5 text-xs text-[#080808] focus:outline-none focus:border-[#080808]"
+                />
+              </div>
+
+              <div>
+                <label className="text-[10px] font-medium uppercase tracking-[0.05em] text-[#5a5a5a] block mb-1">
+                  Gallery Title
+                </label>
+                <input
+                  type="text"
+                  value={config.gallery?.title || ''}
+                  onChange={(e) =>
+                    useBuilderStore.setState((s) => ({
+                      config: {
+                        ...s.config,
+                        gallery: {
+                          ...(s.config.gallery || { subtitle: '', items: [] }),
+                          title: e.target.value,
+                        },
+                      },
+                    }))
+                  }
+                  placeholder="e.g. Fleet & Destinations"
+                  className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2.5 py-1.5 text-xs text-[#080808] focus:outline-none focus:border-[#080808]"
+                />
+              </div>
+
+              <div>
+                <label className="text-[10px] font-medium uppercase tracking-[0.05em] text-[#5a5a5a] block mb-1">
+                  Subtitle
+                </label>
+                <textarea
+                  rows={2}
+                  value={config.gallery?.subtitle || ''}
+                  onChange={(e) =>
+                    useBuilderStore.setState((s) => ({
+                      config: {
+                        ...s.config,
+                        gallery: {
+                          ...(s.config.gallery || { title: 'Fleet & Destinations', items: [] }),
+                          subtitle: e.target.value,
+                        },
+                      },
+                    }))
+                  }
+                  placeholder="Short description note..."
+                  className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2.5 py-1.5 text-xs text-[#080808] focus:outline-none focus:border-[#080808] leading-relaxed resize-none"
+                />
+              </div>
+            </div>
+
+            {/* Photos List & Manager */}
+            <div className="bg-white p-3 rounded-[8px] border border-[#d8d8d8] shadow-2xs space-y-2.5">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-semibold uppercase tracking-[0.05em] text-[#080808]">
+                  Photos ({config.gallery?.items?.length || 0})
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const newId = `g-${Date.now()}`;
+                    const newPhoto: GalleryItem = {
+                      id: newId,
+                      title: 'New Photo',
+                      category: 'fleet',
+                      imageUrl: 'https://images.unsplash.com/photo-1549399542-7e3f8b79c341?w=600&auto=format&fit=crop&q=80',
+                    };
+                    useBuilderStore.setState((s) => ({
+                      config: {
+                        ...s.config,
+                        gallery: {
+                          ...(s.config.gallery || { title: 'Fleet & Destinations', subtitle: '', items: [] }),
+                          items: [...(s.config.gallery?.items || []), newPhoto],
+                        },
+                      },
+                    }));
+                  }}
+                  className="text-[11px] px-2 py-0.5 rounded-[4px] bg-[#080808] text-white flex items-center gap-1 font-medium hover:bg-neutral-800 transition-colors cursor-pointer"
+                >
+                  <Plus className="w-3 h-3" />
+                  <span>Add Photo</span>
+                </button>
+              </div>
+
+              <div className="space-y-2">
+                {config.gallery?.items?.map((item, idx) => (
+                  <div key={item.id} className="p-2.5 rounded-[6px] bg-[#fbfbfb] border border-[#d8d8d8] space-y-2">
+                    <div className="flex items-center gap-2">
+                      <div className="w-10 h-10 rounded-[4px] overflow-hidden bg-neutral-200 shrink-0 border border-[#e5e5e5]">
+                        <img
+                          src={item.imageUrl}
+                          alt={item.title}
+                          className="w-full h-full object-cover"
+                          onError={(e) => {
+                            (e.target as HTMLElement).style.display = 'none';
+                          }}
+                        />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <input
+                          type="text"
+                          value={item.title}
+                          onChange={(e) => {
+                            const newItems = [...(config.gallery?.items || [])];
+                            newItems[idx] = { ...newItems[idx], title: e.target.value };
+                            useBuilderStore.setState((s) => ({
+                              config: { ...s.config, gallery: { ...s.config.gallery!, items: newItems } },
+                            }));
+                          }}
+                          placeholder="Photo title"
+                          className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2 py-1 text-xs text-[#080808] focus:outline-none focus:border-[#080808]"
+                        />
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const newItems = config.gallery!.items.filter((_, i) => i !== idx);
+                          useBuilderStore.setState((s) => ({
+                            config: { ...s.config, gallery: { ...s.config.gallery!, items: newItems } },
+                          }));
+                        }}
+                        className="p-1 text-[#898989] hover:text-[#ff3b30] hover:bg-rose-50 rounded-[4px] transition-colors cursor-pointer shrink-0"
+                        title="Delete photo"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2">
+                      <div>
+                        <label className="text-[9px] font-medium uppercase text-[#5a5a5a] block mb-0.5">Category</label>
+                        <select
+                          value={item.category}
+                          onChange={(e) => {
+                            const newItems = [...(config.gallery?.items || [])];
+                            newItems[idx] = { ...newItems[idx], category: e.target.value as any };
+                            useBuilderStore.setState((s) => ({
+                              config: { ...s.config, gallery: { ...s.config.gallery!, items: newItems } },
+                            }));
+                          }}
+                          className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2 py-1 text-[11px] text-[#080808] focus:outline-none focus:border-[#080808] cursor-pointer"
+                        >
+                          <option value="fleet">Fleet</option>
+                          <option value="destinations">Destinations</option>
+                          <option value="tours">Tours</option>
+                          <option value="all">General</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label className="text-[9px] font-medium uppercase text-[#5a5a5a] block mb-0.5">Image URL</label>
+                        <input
+                          type="text"
+                          value={item.imageUrl}
+                          onChange={(e) => {
+                            const newItems = [...(config.gallery?.items || [])];
+                            newItems[idx] = { ...newItems[idx], imageUrl: e.target.value };
+                            useBuilderStore.setState((s) => ({
+                              config: { ...s.config, gallery: { ...s.config.gallery!, items: newItems } },
+                            }));
+                          }}
+                          placeholder="https://..."
+                          className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2 py-1 text-[10px] font-mono text-[#5a5a5a] focus:outline-none focus:border-[#080808]"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         )}
@@ -1778,6 +2949,115 @@ export const RightInspector: React.FC = () => {
         {/* ========================================================================= */}
         {selectedWidget.type === 'social-links' && (
           <div className="space-y-3">
+            {/* Header & Typography Settings */}
+            <div className="bg-white p-3 rounded-[8px] border border-[#d8d8d8] shadow-2xs space-y-2.5">
+              <span className="text-[11px] font-semibold uppercase tracking-[0.05em] text-[#080808] block">
+                Header & Typography
+              </span>
+
+              {/* Text Size Selector */}
+              <div>
+                <label className="text-[10px] font-medium uppercase tracking-[0.05em] text-[#5a5a5a] block mb-1">
+                  Text Size
+                </label>
+                <div className="grid grid-cols-3 gap-1">
+                  {(['small', 'medium', 'large'] as const).map((s) => (
+                    <button
+                      key={s}
+                      type="button"
+                      onClick={() =>
+                        useBuilderStore.setState((state) => ({
+                          config: {
+                            ...state.config,
+                            socialLinksConfig: {
+                              ...(state.config.socialLinksConfig || {}),
+                              fontSize: s,
+                            },
+                          },
+                        }))
+                      }
+                      className={`py-1 text-xs rounded-[4px] border font-medium capitalize transition-all cursor-pointer ${
+                        (config.socialLinksConfig?.fontSize || 'medium') === s
+                          ? 'bg-[#080808] text-white border-[#080808] shadow-2xs font-semibold'
+                          : 'bg-white text-[#5a5a5a] border-[#d8d8d8] hover:bg-[#f5f5f5] hover:text-[#080808]'
+                      }`}
+                    >
+                      {s}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <label className="text-[10px] font-medium uppercase tracking-[0.05em] text-[#5a5a5a] block mb-1">
+                  Status Badge Text
+                </label>
+                <input
+                  type="text"
+                  value={config.socialLinksConfig?.badge || ''}
+                  onChange={(e) =>
+                    useBuilderStore.setState((s) => ({
+                      config: {
+                        ...s.config,
+                        socialLinksConfig: {
+                          ...(s.config.socialLinksConfig || {}),
+                          badge: e.target.value,
+                        },
+                      },
+                    }))
+                  }
+                  placeholder="e.g. Connect"
+                  className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2.5 py-1.5 text-xs text-[#080808] focus:outline-none focus:border-[#080808]"
+                />
+              </div>
+
+              <div>
+                <label className="text-[10px] font-medium uppercase tracking-[0.05em] text-[#5a5a5a] block mb-1">
+                  Section Title
+                </label>
+                <input
+                  type="text"
+                  value={config.socialLinksConfig?.title || ''}
+                  onChange={(e) =>
+                    useBuilderStore.setState((s) => ({
+                      config: {
+                        ...s.config,
+                        socialLinksConfig: {
+                          ...(s.config.socialLinksConfig || {}),
+                          title: e.target.value,
+                        },
+                      },
+                    }))
+                  }
+                  placeholder="e.g. Social & Directory Links"
+                  className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2.5 py-1.5 text-xs text-[#080808] focus:outline-none focus:border-[#080808]"
+                />
+              </div>
+
+              <div>
+                <label className="text-[10px] font-medium uppercase tracking-[0.05em] text-[#5a5a5a] block mb-1">
+                  Subtitle
+                </label>
+                <input
+                  type="text"
+                  value={config.socialLinksConfig?.subtitle || ''}
+                  onChange={(e) =>
+                    useBuilderStore.setState((s) => ({
+                      config: {
+                        ...s.config,
+                        socialLinksConfig: {
+                          ...(s.config.socialLinksConfig || {}),
+                          subtitle: e.target.value,
+                        },
+                      },
+                    }))
+                  }
+                  placeholder="e.g. Follow us on social media..."
+                  className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2.5 py-1.5 text-xs text-[#080808] focus:outline-none focus:border-[#080808]"
+                />
+              </div>
+            </div>
+
             <div className="flex items-center justify-between pb-2 border-b border-[#d8d8d8]">
               <div>
                 <h4 className="text-[11px] font-semibold uppercase tracking-[0.05em] text-[#080808]">Directory & Social Links</h4>
@@ -1958,6 +3238,64 @@ export const RightInspector: React.FC = () => {
           <div className="bg-white p-3 rounded-[8px] border border-[#d8d8d8] shadow-2xs space-y-3.5">
             {/* Header Titles */}
             <div className="space-y-2">
+              {/* Text Size Selector */}
+              <div>
+                <label className="text-[10px] font-medium uppercase tracking-[0.05em] text-[#5a5a5a] block mb-1">
+                  Text Size
+                </label>
+                <div className="grid grid-cols-3 gap-1">
+                  {(['small', 'medium', 'large'] as const).map((s) => (
+                    <button
+                      key={s}
+                      type="button"
+                      onClick={() =>
+                        useBuilderStore.setState((state) => ({
+                          config: {
+                            ...state.config,
+                            faq: {
+                              ...state.config.faq,
+                              fontSize: s,
+                              items: state.config.faq?.items || [],
+                            },
+                          },
+                        }))
+                      }
+                      className={`py-1 text-xs rounded-[4px] border font-medium capitalize transition-all cursor-pointer ${
+                        (config.faq?.fontSize || 'medium') === s
+                          ? 'bg-[#080808] text-white border-[#080808] shadow-2xs font-semibold'
+                          : 'bg-white text-[#5a5a5a] border-[#d8d8d8] hover:bg-[#f5f5f5] hover:text-[#080808]'
+                      }`}
+                    >
+                      {s}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <label className="text-[10px] font-medium uppercase tracking-[0.05em] text-[#5a5a5a] block mb-1">
+                  Status Badge Text
+                </label>
+                <input
+                  type="text"
+                  value={config.faq?.badge || ''}
+                  onChange={(e) =>
+                    useBuilderStore.setState((s) => ({
+                      config: {
+                        ...s.config,
+                        faq: {
+                          ...s.config.faq,
+                          badge: e.target.value,
+                          items: s.config.faq?.items || [],
+                        },
+                      },
+                    }))
+                  }
+                  placeholder="e.g. Got Questions?"
+                  className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2.5 py-1.5 text-xs text-[#080808] focus:outline-none focus:border-[#080808]"
+                />
+              </div>
+
               <div>
                 <label className="text-[11px] font-medium uppercase tracking-[0.05em] text-[#363636] block mb-1">Section Title</label>
                 <input
@@ -2451,6 +3789,29 @@ export const RightInspector: React.FC = () => {
                 Header & Typography
               </span>
 
+              {/* Text Size Selector */}
+              <div>
+                <label className="text-[10px] font-medium uppercase tracking-[0.05em] text-[#5a5a5a] block mb-1">
+                  Text Size
+                </label>
+                <div className="grid grid-cols-3 gap-1">
+                  {(['small', 'medium', 'large'] as const).map((s) => (
+                    <button
+                      key={s}
+                      type="button"
+                      onClick={() => updateContactFormSettings({ fontSize: s })}
+                      className={`py-1 text-xs rounded-[4px] border font-medium capitalize transition-all cursor-pointer ${
+                        (contactFormConfig.fontSize || 'medium') === s
+                          ? 'bg-[#080808] text-white border-[#080808] shadow-2xs font-semibold'
+                          : 'bg-white text-[#5a5a5a] border-[#d8d8d8] hover:bg-[#f5f5f5] hover:text-[#080808]'
+                      }`}
+                    >
+                      {s}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
               <div>
                 <label className="text-[10px] font-medium uppercase tracking-[0.05em] text-[#5a5a5a] block mb-1">
                   Status Badge Text
@@ -2884,10 +4245,403 @@ export const RightInspector: React.FC = () => {
         )}
 
         {/* ========================================================================= */}
+        {/* PRICING PLANS INSPECTOR */}
+        {/* ========================================================================= */}
+        {selectedWidget.type === 'pricing' && (
+          <div className="space-y-3.5">
+            {/* Header & Options */}
+            <div className="space-y-2.5 bg-white p-3 rounded-[8px] border border-[#d8d8d8] shadow-2xs">
+              <span className="text-[11px] font-semibold uppercase tracking-[0.05em] text-[#080808] block">
+                Header & Billing Options
+              </span>
+
+              <div>
+                <label className="text-[10px] font-medium uppercase tracking-[0.05em] text-[#5a5a5a] block mb-1">
+                  Pill Badge
+                </label>
+                <input
+                  type="text"
+                  value={pricingConfig.badge || ''}
+                  onChange={(e) => updatePricingSettings({ badge: e.target.value })}
+                  placeholder="e.g. Transparent Pricing"
+                  className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2.5 py-1.5 text-xs text-[#080808] focus:outline-none focus:border-[#080808]"
+                />
+              </div>
+
+              <div>
+                <label className="text-[10px] font-medium uppercase tracking-[0.05em] text-[#5a5a5a] block mb-1">
+                  Section Title
+                </label>
+                <input
+                  type="text"
+                  value={pricingConfig.title || ''}
+                  onChange={(e) => updatePricingSettings({ title: e.target.value })}
+                  placeholder="e.g. Simple, Predictable Plans"
+                  className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2.5 py-1.5 text-xs text-[#080808] focus:outline-none focus:border-[#080808]"
+                />
+              </div>
+
+              <div>
+                <label className="text-[10px] font-medium uppercase tracking-[0.05em] text-[#5a5a5a] block mb-1">
+                  Subtitle Description
+                </label>
+                <textarea
+                  rows={2}
+                  value={pricingConfig.subtitle || ''}
+                  onChange={(e) => updatePricingSettings({ subtitle: e.target.value })}
+                  placeholder="Explain billing and benefits..."
+                  className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2.5 py-1.5 text-xs text-[#080808] focus:outline-none focus:border-[#080808] leading-relaxed resize-none"
+                />
+              </div>
+
+              <div className="pt-1 border-t border-[#f0f0f0] flex items-center justify-between">
+                <div>
+                  <span className="text-xs font-medium text-[#363636] block">Monthly / Annual Toggle</span>
+                  <span className="text-[10px] text-[#898989]">Allow customers to switch billing cycle</span>
+                </div>
+                <input
+                  type="checkbox"
+                  checked={pricingConfig.enableBillingToggle !== false}
+                  onChange={(e) => updatePricingSettings({ enableBillingToggle: e.target.checked })}
+                  className="w-4 h-4 accent-[#080808] rounded-[2px] cursor-pointer"
+                />
+              </div>
+
+              {pricingConfig.enableBillingToggle !== false && (
+                <div>
+                  <label className="text-[10px] font-medium uppercase tracking-[0.05em] text-[#5a5a5a] block mb-1">
+                    Annual Discount Badge Text
+                  </label>
+                  <input
+                    type="text"
+                    value={pricingConfig.yearlyDiscountBadge || ''}
+                    onChange={(e) => updatePricingSettings({ yearlyDiscountBadge: e.target.value })}
+                    placeholder="e.g. Save 20%"
+                    className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2.5 py-1.5 text-xs text-[#080808] focus:outline-none focus:border-[#080808]"
+                  />
+                </div>
+              )}
+            </div>
+
+            {/* Tiers Manager */}
+            <div className="space-y-2.5 bg-white p-3 rounded-[8px] border border-[#d8d8d8] shadow-2xs">
+              <div className="flex items-center justify-between">
+                <div>
+                  <span className="text-[11px] font-semibold uppercase tracking-[0.05em] text-[#080808] block">
+                    Pricing Plans ({pricingConfig.tiers?.length || 0})
+                  </span>
+                  <span className="text-[11px] text-[#898989] block">
+                    Manage tier rates and features
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={addTierItem}
+                  className="px-2.5 py-1 bg-[#080808] text-white rounded-[4px] text-[11px] font-medium hover:bg-black flex items-center gap-1 transition-colors cursor-pointer"
+                >
+                  <Plus className="w-3.5 h-3.5" /> Add Plan
+                </button>
+              </div>
+
+              {/* Tiers List */}
+              <div className="space-y-2 pt-1">
+                {(pricingConfig.tiers || []).map((tier, idx) => {
+                  const isExpanded = expandedTierIndex === idx;
+
+                  return (
+                    <div
+                      key={tier.id}
+                      className="border border-[#d8d8d8] rounded-[6px] overflow-hidden bg-white shadow-2xs"
+                    >
+                      {/* Tier Header */}
+                      <div className="flex items-center justify-between p-2 bg-[#fcfcfc] border-b border-[#f0f0f0]">
+                        <div
+                          className="flex items-center gap-2 cursor-pointer flex-1 min-w-0"
+                          onClick={() => setExpandedTierIndex(isExpanded ? null : idx)}
+                        >
+                          <span className="w-5 h-5 rounded-[4px] bg-[#f0f0f0] text-[#5a5a5a] text-[10px] font-bold flex items-center justify-center shrink-0">
+                            {idx + 1}
+                          </span>
+                          <span className="font-semibold text-xs text-[#080808] truncate">
+                            {tier.name || 'Untitled Plan'}
+                          </span>
+                          <span className="px-1.5 py-0.2 rounded bg-emerald-50 text-emerald-700 font-mono text-[9px] font-semibold shrink-0">
+                            {tier.currency || '$'}{tier.priceMonthly}
+                          </span>
+                          {tier.highlighted && (
+                            <span className="px-1.5 py-0.2 rounded bg-amber-100 text-amber-800 text-[9px] font-bold uppercase shrink-0">
+                              Popular
+                            </span>
+                          )}
+                        </div>
+
+                        <div className="flex items-center gap-0.5 shrink-0 ml-1">
+                          <button
+                            type="button"
+                            disabled={idx === 0}
+                            onClick={() => moveTierItem(idx, 'up')}
+                            className="p-1 text-[#898989] hover:text-[#080808] disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
+                            title="Move Up"
+                          >
+                            <ChevronUp className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            disabled={idx === (pricingConfig.tiers || []).length - 1}
+                            onClick={() => moveTierItem(idx, 'down')}
+                            className="p-1 text-[#898989] hover:text-[#080808] disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
+                            title="Move Down"
+                          >
+                            <ChevronDown className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => removeTierItem(idx)}
+                            className="p-1 text-[#898989] hover:text-[#ff3b30] hover:bg-rose-50 rounded transition-colors cursor-pointer"
+                            title="Delete Plan"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setExpandedTierIndex(isExpanded ? null : idx)}
+                            className="p-1 text-[#898989] hover:text-[#080808] cursor-pointer"
+                          >
+                            {isExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* Tier Body / Editor */}
+                      {isExpanded && (
+                        <div className="p-2.5 space-y-2.5 bg-white text-xs">
+                          {/* Plan Name & Tagline */}
+                          <div>
+                            <label className="text-[10px] font-medium uppercase tracking-[0.05em] text-[#5a5a5a] block mb-1">
+                              Plan Name
+                            </label>
+                            <input
+                              type="text"
+                              value={tier.name}
+                              onChange={(e) => updateTierItem(idx, { name: e.target.value })}
+                              placeholder="e.g. Starter, Pro, Enterprise"
+                              className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2.5 py-1.5 text-xs text-[#080808] focus:outline-none focus:border-[#080808]"
+                            />
+                          </div>
+
+                          <div>
+                            <label className="text-[10px] font-medium uppercase tracking-[0.05em] text-[#5a5a5a] block mb-1">
+                              Tagline / Subtext
+                            </label>
+                            <input
+                              type="text"
+                              value={tier.tagline || ''}
+                              onChange={(e) => updateTierItem(idx, { tagline: e.target.value })}
+                              placeholder="e.g. Best for growing teams"
+                              className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2.5 py-1.5 text-xs text-[#080808] focus:outline-none focus:border-[#080808]"
+                            />
+                          </div>
+
+                          {/* Highlight Toggle & Badge */}
+                          <div className="p-2 rounded-[4px] bg-[#f9f9f9] border border-[#f0f0f0] space-y-2">
+                            <label className="flex items-center gap-2 cursor-pointer">
+                              <input
+                                type="checkbox"
+                                checked={tier.highlighted ?? false}
+                                onChange={(e) => updateTierItem(idx, { highlighted: e.target.checked })}
+                                className="w-4 h-4 accent-[#080808] rounded-[2px] cursor-pointer"
+                              />
+                              <span className="text-xs font-semibold text-[#080808]">Highlight Plan (Most Popular / Best Value)</span>
+                            </label>
+
+                            <div>
+                              <label className="text-[10px] font-medium uppercase tracking-[0.05em] text-[#5a5a5a] block mb-1">
+                                Ribbon Badge Label
+                              </label>
+                              <input
+                                type="text"
+                                value={tier.badge || ''}
+                                onChange={(e) => updateTierItem(idx, { badge: e.target.value })}
+                                placeholder="e.g. Most Popular, Best Value"
+                                className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2.5 py-1.5 text-xs text-[#080808] focus:outline-none focus:border-[#080808]"
+                              />
+                            </div>
+                          </div>
+
+                          {/* Price Row: Monthly & Annual */}
+                          <div className="grid grid-cols-2 gap-2">
+                            <div>
+                              <label className="text-[10px] font-medium uppercase tracking-[0.05em] text-[#5a5a5a] block mb-1">
+                                Monthly Price
+                              </label>
+                              <input
+                                type="text"
+                                value={tier.priceMonthly}
+                                onChange={(e) => updateTierItem(idx, { priceMonthly: e.target.value })}
+                                placeholder="e.g. 19 or 0"
+                                className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2.5 py-1.5 text-xs text-[#080808] font-mono focus:outline-none focus:border-[#080808]"
+                              />
+                            </div>
+
+                            <div>
+                              <label className="text-[10px] font-medium uppercase tracking-[0.05em] text-[#5a5a5a] block mb-1">
+                                Annual Price (Monthly Rate)
+                              </label>
+                              <input
+                                type="text"
+                                value={tier.priceYearly || ''}
+                                onChange={(e) => updateTierItem(idx, { priceYearly: e.target.value })}
+                                placeholder="e.g. 15"
+                                className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2.5 py-1.5 text-xs text-[#080808] font-mono focus:outline-none focus:border-[#080808]"
+                              />
+                            </div>
+                          </div>
+
+                          {/* Currency & Billing Period */}
+                          <div className="grid grid-cols-2 gap-2">
+                            <div>
+                              <label className="text-[10px] font-medium uppercase tracking-[0.05em] text-[#5a5a5a] block mb-1">
+                                Currency Symbol
+                              </label>
+                              <input
+                                type="text"
+                                value={tier.currency || '$'}
+                                onChange={(e) => updateTierItem(idx, { currency: e.target.value })}
+                                placeholder="$, €, £, ₹"
+                                className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2.5 py-1.5 text-xs text-[#080808] font-mono focus:outline-none focus:border-[#080808]"
+                              />
+                            </div>
+
+                            <div>
+                              <label className="text-[10px] font-medium uppercase tracking-[0.05em] text-[#5a5a5a] block mb-1">
+                                Billing Period
+                              </label>
+                              <input
+                                type="text"
+                                value={tier.billingPeriod || '/mo'}
+                                onChange={(e) => updateTierItem(idx, { billingPeriod: e.target.value })}
+                                placeholder="/mo, /year"
+                                className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2.5 py-1.5 text-xs text-[#080808] focus:outline-none focus:border-[#080808]"
+                              />
+                            </div>
+                          </div>
+
+                          {/* CTA Button */}
+                          <div className="grid grid-cols-2 gap-2">
+                            <div>
+                              <label className="text-[10px] font-medium uppercase tracking-[0.05em] text-[#5a5a5a] block mb-1">
+                                Button Label
+                              </label>
+                              <input
+                                type="text"
+                                value={tier.ctaText}
+                                onChange={(e) => updateTierItem(idx, { ctaText: e.target.value })}
+                                placeholder="e.g. Get Started"
+                                className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2.5 py-1.5 text-xs text-[#080808] focus:outline-none focus:border-[#080808]"
+                              />
+                            </div>
+
+                            <div>
+                              <label className="text-[10px] font-medium uppercase tracking-[0.05em] text-[#5a5a5a] block mb-1">
+                                Button URL / Link
+                              </label>
+                              <input
+                                type="text"
+                                value={tier.ctaUrl || ''}
+                                onChange={(e) => updateTierItem(idx, { ctaUrl: e.target.value })}
+                                placeholder="e.g. #contact or /signup"
+                                className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2.5 py-1.5 text-xs text-[#080808] focus:outline-none focus:border-[#080808]"
+                              />
+                            </div>
+                          </div>
+
+                          {/* Features List (1 per line) */}
+                          <div>
+                            <div className="flex items-center justify-between mb-1">
+                              <label className="text-[10px] font-medium uppercase tracking-[0.05em] text-[#5a5a5a]">
+                                Included Features
+                              </label>
+                              <span className="text-[9px] text-[#898989]">1 feature per line</span>
+                            </div>
+                            <textarea
+                              rows={4}
+                              value={(tier.features || []).join('\n')}
+                              onChange={(e) => {
+                                const lines = e.target.value.split('\n');
+                                updateTierItem(idx, { features: lines });
+                              }}
+                              placeholder="Up to 3 active projects&#10;Standard analytics&#10;Community support"
+                              className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2.5 py-1.5 text-xs text-[#080808] focus:outline-none focus:border-[#080808] leading-relaxed resize-none font-sans"
+                            />
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ========================================================================= */}
         {/* FOOTER INSPECTOR */}
         {/* ========================================================================= */}
         {selectedWidget.type === 'footer' && (
           <div className="bg-white p-3 rounded-[8px] border border-[#d8d8d8] shadow-2xs space-y-3">
+            {/* Text Size Selector */}
+            <div>
+              <label className="text-[10px] font-medium uppercase tracking-[0.05em] text-[#5a5a5a] block mb-1">
+                Text Size
+              </label>
+              <div className="grid grid-cols-3 gap-1">
+                {(['small', 'medium', 'large'] as const).map((s) => (
+                  <button
+                    key={s}
+                    type="button"
+                    onClick={() =>
+                      useBuilderStore.setState((state) => ({
+                        config: {
+                          ...state.config,
+                          footer: {
+                            ...(state.config.footer || {}),
+                            fontSize: s,
+                          },
+                        },
+                      }))
+                    }
+                    className={`py-1 text-xs rounded-[4px] border font-medium capitalize transition-all cursor-pointer ${
+                      (config.footer?.fontSize || 'medium') === s
+                        ? 'bg-[#080808] text-white border-[#080808] shadow-2xs font-semibold'
+                        : 'bg-white text-[#5a5a5a] border-[#d8d8d8] hover:bg-[#f5f5f5] hover:text-[#080808]'
+                    }`}
+                  >
+                    {s}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <label className="text-[10px] font-medium uppercase tracking-[0.05em] text-[#5a5a5a] block mb-1">Copyright Notice</label>
+              <input
+                type="text"
+                value={config.footer?.copyrightText || 'All rights reserved.'}
+                onChange={(e) =>
+                  useBuilderStore.setState((s) => ({
+                    config: {
+                      ...s.config,
+                      footer: {
+                        ...(s.config.footer || {}),
+                        copyrightText: e.target.value,
+                      },
+                    },
+                  }))
+                }
+                className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2.5 py-1.5 text-xs text-[#080808] focus:outline-none focus:border-[#080808]"
+              />
+            </div>
+
             <div>
               <label className="text-[11px] font-medium uppercase tracking-[0.05em] text-[#363636] block mb-1">Secondary Helpline Phone</label>
               <input
@@ -2940,6 +4694,884 @@ export const RightInspector: React.FC = () => {
                 }
                 className="w-4 h-4 accent-[#080808] cursor-pointer rounded-[2px]"
               />
+            </div>
+          </div>
+        )}
+
+        {/* ========================================================================= */}
+        {/* TEAM / STAFF DIRECTORY INSPECTOR */}
+        {/* ========================================================================= */}
+        {selectedWidget.type === 'team-contacts' && (
+          <div className="space-y-3.5">
+            <div className="bg-white p-3 rounded-[8px] border border-[#d8d8d8] shadow-2xs space-y-2.5">
+              <span className="text-[11px] font-semibold uppercase tracking-[0.05em] text-[#080808] block">
+                Header & Typography
+              </span>
+
+              {/* Text Size Selector */}
+              <div>
+                <label className="text-[10px] font-medium uppercase tracking-[0.05em] text-[#5a5a5a] block mb-1">
+                  Text Size
+                </label>
+                <div className="grid grid-cols-3 gap-1">
+                  {(['small', 'medium', 'large'] as const).map((s) => (
+                    <button
+                      key={s}
+                      type="button"
+                      onClick={() =>
+                        useBuilderStore.setState((state) => ({
+                          config: {
+                            ...state.config,
+                            team: {
+                              ...(state.config.team || { title: 'Support Team', subtitle: '', members: [] }),
+                              fontSize: s,
+                            },
+                          },
+                        }))
+                      }
+                      className={`py-1 text-xs rounded-[4px] border font-medium capitalize transition-all cursor-pointer ${
+                        (config.team?.fontSize || 'medium') === s
+                          ? 'bg-[#080808] text-white border-[#080808] shadow-2xs font-semibold'
+                          : 'bg-white text-[#5a5a5a] border-[#d8d8d8] hover:bg-[#f5f5f5] hover:text-[#080808]'
+                      }`}
+                    >
+                      {s}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Grid Columns Selector */}
+              <div>
+                <label className="text-[10px] font-medium uppercase tracking-[0.05em] text-[#5a5a5a] block mb-1">
+                  Grid Columns (Desktop)
+                </label>
+                <div className="grid grid-cols-3 gap-1">
+                  {([1, 2, 3] as const).map((cols) => (
+                    <button
+                      key={cols}
+                      type="button"
+                      onClick={() =>
+                        useBuilderStore.setState((state) => ({
+                          config: {
+                            ...state.config,
+                            team: {
+                              ...(state.config.team || { title: 'Support Team', subtitle: '', members: [] }),
+                              columns: cols,
+                            },
+                          },
+                        }))
+                      }
+                      className={`py-1 text-xs rounded-[4px] border font-medium transition-all cursor-pointer ${
+                        (config.team?.columns || 2) === cols
+                          ? 'bg-[#080808] text-white border-[#080808] shadow-2xs font-semibold'
+                          : 'bg-white text-[#5a5a5a] border-[#d8d8d8] hover:bg-[#f5f5f5] hover:text-[#080808]'
+                      }`}
+                    >
+                      {cols} {cols === 1 ? 'Col' : 'Cols'}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <label className="text-[10px] font-medium uppercase tracking-[0.05em] text-[#5a5a5a] block mb-1">
+                  Status Badge Text
+                </label>
+                <input
+                  type="text"
+                  value={config.team?.badge || ''}
+                  onChange={(e) =>
+                    useBuilderStore.setState((s) => ({
+                      config: {
+                        ...s.config,
+                        team: {
+                          ...(s.config.team || { title: 'Support Team', subtitle: '', members: [] }),
+                          badge: e.target.value,
+                        },
+                      },
+                    }))
+                  }
+                  placeholder="e.g. Our Staff"
+                  className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2.5 py-1.5 text-xs text-[#080808] focus:outline-none focus:border-[#080808]"
+                />
+              </div>
+
+              <div>
+                <label className="text-[10px] font-medium uppercase tracking-[0.05em] text-[#5a5a5a] block mb-1">
+                  Section Title
+                </label>
+                <input
+                  type="text"
+                  value={config.team?.title || ''}
+                  onChange={(e) =>
+                    useBuilderStore.setState((s) => ({
+                      config: {
+                        ...s.config,
+                        team: {
+                          ...(s.config.team || { subtitle: '', members: [] }),
+                          title: e.target.value,
+                        },
+                      },
+                    }))
+                  }
+                  placeholder="e.g. Support Team & Coordinators"
+                  className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2.5 py-1.5 text-xs text-[#080808] focus:outline-none focus:border-[#080808]"
+                />
+              </div>
+
+              <div>
+                <label className="text-[10px] font-medium uppercase tracking-[0.05em] text-[#5a5a5a] block mb-1">
+                  Subtitle
+                </label>
+                <textarea
+                  rows={2}
+                  value={config.team?.subtitle || ''}
+                  onChange={(e) =>
+                    useBuilderStore.setState((s) => ({
+                      config: {
+                        ...s.config,
+                        team: {
+                          ...(s.config.team || { title: 'Support Team', members: [] }),
+                          subtitle: e.target.value,
+                        },
+                      },
+                    }))
+                  }
+                  placeholder="Short description note..."
+                  className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2.5 py-1.5 text-xs text-[#080808] focus:outline-none focus:border-[#080808] leading-relaxed resize-none"
+                />
+              </div>
+            </div>
+
+            {/* Members Manager */}
+            <div className="bg-white p-3 rounded-[8px] border border-[#d8d8d8] shadow-2xs space-y-2.5">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-semibold uppercase tracking-[0.05em] text-[#080808]">
+                  Staff Members ({config.team?.members?.length || 0})
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const newId = `t-${Date.now()}`;
+                    const newMember: TeamMember = {
+                      id: newId,
+                      name: 'New Coordinator',
+                      role: 'Helpline Executive',
+                      phone: '+1 234 567 8900',
+                      whatsapp: '12345678900',
+                    };
+                    useBuilderStore.setState((s) => ({
+                      config: {
+                        ...s.config,
+                        team: {
+                          ...(s.config.team || { title: 'Support Team', subtitle: '', members: [] }),
+                          members: [...(s.config.team?.members || []), newMember],
+                        },
+                      },
+                    }));
+                  }}
+                  className="text-[11px] px-2 py-0.5 rounded-[4px] bg-[#080808] text-white flex items-center gap-1 font-medium hover:bg-neutral-800 transition-colors cursor-pointer"
+                >
+                  <Plus className="w-3 h-3" />
+                  <span>Add Member</span>
+                </button>
+              </div>
+
+              <div className="space-y-2">
+                {config.team?.members?.map((member, idx) => (
+                  <div key={member.id} className="p-2.5 rounded-[6px] bg-[#fbfbfb] border border-[#d8d8d8] space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <input
+                        type="text"
+                        value={member.name}
+                        onChange={(e) => {
+                          const newMembers = [...(config.team?.members || [])];
+                          newMembers[idx] = { ...newMembers[idx], name: e.target.value };
+                          useBuilderStore.setState((s) => ({
+                            config: { ...s.config, team: { ...s.config.team!, members: newMembers } },
+                          }));
+                        }}
+                        placeholder="Full Name"
+                        className="bg-white border border-[#d8d8d8] rounded-[4px] px-2 py-1 text-xs text-[#080808] flex-1 font-semibold focus:outline-none focus:border-[#080808]"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const newMembers = config.team!.members.filter((_, i) => i !== idx);
+                          useBuilderStore.setState((s) => ({
+                            config: { ...s.config, team: { ...s.config.team!, members: newMembers } },
+                          }));
+                        }}
+                        className="p-1 text-[#898989] hover:text-[#ff3b30] hover:bg-rose-50 rounded-[4px] transition-colors cursor-pointer shrink-0"
+                        title="Delete member"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2">
+                      <div>
+                        <label className="text-[9px] font-medium uppercase text-[#5a5a5a] block mb-0.5">Role / Position</label>
+                        <input
+                          type="text"
+                          value={member.role}
+                          onChange={(e) => {
+                            const newMembers = [...(config.team?.members || [])];
+                            newMembers[idx] = { ...newMembers[idx], role: e.target.value };
+                            useBuilderStore.setState((s) => ({
+                              config: { ...s.config, team: { ...s.config.team!, members: newMembers } },
+                            }));
+                          }}
+                          placeholder="Role"
+                          className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2 py-1 text-[11px] text-[#080808] focus:outline-none focus:border-[#080808]"
+                        />
+                      </div>
+                      <div>
+                        <label className="text-[9px] font-medium uppercase text-[#5a5a5a] block mb-0.5">Phone Number</label>
+                        <input
+                          type="text"
+                          value={member.phone}
+                          onChange={(e) => {
+                            const newMembers = [...(config.team?.members || [])];
+                            newMembers[idx] = { ...newMembers[idx], phone: e.target.value };
+                            useBuilderStore.setState((s) => ({
+                              config: { ...s.config, team: { ...s.config.team!, members: newMembers } },
+                            }));
+                          }}
+                          placeholder="Phone"
+                          className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2 py-1 text-[11px] font-mono text-[#080808] focus:outline-none focus:border-[#080808]"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="text-[9px] font-medium uppercase text-[#5a5a5a] block mb-0.5">WhatsApp Number (Optional)</label>
+                      <input
+                        type="text"
+                        value={member.whatsapp || ''}
+                        onChange={(e) => {
+                          const newMembers = [...(config.team?.members || [])];
+                          newMembers[idx] = { ...newMembers[idx], whatsapp: e.target.value };
+                          useBuilderStore.setState((s) => ({
+                            config: { ...s.config, team: { ...s.config.team!, members: newMembers } },
+                          }));
+                        }}
+                        placeholder="WhatsApp number"
+                        className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2 py-1 text-[11px] font-mono text-[#080808] focus:outline-none focus:border-[#080808]"
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ========================================================================= */}
+        {/* PWA APP INSTALLER INSPECTOR */}
+        {/* ========================================================================= */}
+        {selectedWidget.type === 'pwa-install' && (
+          <div className="bg-white p-3 rounded-[8px] border border-[#d8d8d8] shadow-2xs space-y-3">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.05em] text-[#080808] block">
+              App Installer Banner
+            </span>
+
+            {/* Text Size Selector */}
+            <div>
+              <label className="text-[10px] font-medium uppercase tracking-[0.05em] text-[#5a5a5a] block mb-1">
+                Text Size
+              </label>
+              <div className="grid grid-cols-3 gap-1">
+                {(['small', 'medium', 'large'] as const).map((s) => (
+                  <button
+                    key={s}
+                    type="button"
+                    onClick={() =>
+                      useBuilderStore.setState((state) => ({
+                        config: {
+                          ...state.config,
+                          pwaInstall: {
+                            ...(state.config.pwaInstall || {}),
+                            fontSize: s,
+                          },
+                        },
+                      }))
+                    }
+                    className={`py-1 text-xs rounded-[4px] border font-medium capitalize transition-all cursor-pointer ${
+                      (config.pwaInstall?.fontSize || 'medium') === s
+                        ? 'bg-[#080808] text-white border-[#080808] shadow-2xs font-semibold'
+                        : 'bg-white text-[#5a5a5a] border-[#d8d8d8] hover:bg-[#f5f5f5] hover:text-[#080808]'
+                    }`}
+                  >
+                    {s}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <label className="text-[10px] font-medium uppercase tracking-[0.05em] text-[#5a5a5a] block mb-1">
+                Status Badge Text
+              </label>
+              <input
+                type="text"
+                value={config.pwaInstall?.badge || ''}
+                onChange={(e) =>
+                  useBuilderStore.setState((s) => ({
+                    config: {
+                      ...s.config,
+                      pwaInstall: {
+                        ...(s.config.pwaInstall || {}),
+                        badge: e.target.value,
+                      },
+                    },
+                  }))
+                }
+                placeholder="e.g. Fast & Offline"
+                className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2.5 py-1.5 text-xs text-[#080808] focus:outline-none focus:border-[#080808]"
+              />
+            </div>
+
+            <div>
+              <label className="text-[10px] font-medium uppercase tracking-[0.05em] text-[#5a5a5a] block mb-1">
+                Banner Title
+              </label>
+              <input
+                type="text"
+                value={config.pwaInstall?.title || ''}
+                onChange={(e) =>
+                  useBuilderStore.setState((s) => ({
+                    config: {
+                      ...s.config,
+                      pwaInstall: {
+                        ...(s.config.pwaInstall || {}),
+                        title: e.target.value,
+                      },
+                    },
+                  }))
+                }
+                placeholder={`Add ${config.brand.name || 'App'} to Home Screen`}
+                className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2.5 py-1.5 text-xs text-[#080808] focus:outline-none focus:border-[#080808]"
+              />
+            </div>
+
+            <div>
+              <label className="text-[10px] font-medium uppercase tracking-[0.05em] text-[#5a5a5a] block mb-1">
+                Subtitle Note
+              </label>
+              <input
+                type="text"
+                value={config.pwaInstall?.subtitle || ''}
+                onChange={(e) =>
+                  useBuilderStore.setState((s) => ({
+                    config: {
+                      ...s.config,
+                      pwaInstall: {
+                        ...(s.config.pwaInstall || {}),
+                        subtitle: e.target.value,
+                      },
+                    },
+                  }))
+                }
+                placeholder="Instant 1-tap booking without app store download"
+                className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2.5 py-1.5 text-xs text-[#080808] focus:outline-none focus:border-[#080808]"
+              />
+            </div>
+
+            <div>
+              <label className="text-[10px] font-medium uppercase tracking-[0.05em] text-[#5a5a5a] block mb-1">
+                Button Label
+              </label>
+              <input
+                type="text"
+                value={config.pwaInstall?.buttonText || ''}
+                onChange={(e) =>
+                  useBuilderStore.setState((s) => ({
+                    config: {
+                      ...s.config,
+                      pwaInstall: {
+                        ...(s.config.pwaInstall || {}),
+                        buttonText: e.target.value,
+                      },
+                    },
+                  }))
+                }
+                placeholder="Install App"
+                className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2.5 py-1.5 text-xs text-[#080808] focus:outline-none focus:border-[#080808]"
+              />
+            </div>
+          </div>
+        )}
+        {/* ========================================================================= */}
+        {/* CLIENT LOGOS / TRUSTED BY INSPECTOR */}
+        {/* ========================================================================= */}
+        {selectedWidget.type === 'clients' && (
+          <div className="bg-white p-3 rounded-[8px] border border-[#d8d8d8] shadow-2xs space-y-3">
+            <div className="flex items-center gap-2">
+              <Briefcase className="w-4 h-4 text-[#080808]" />
+              <span className="text-[11px] font-semibold uppercase tracking-[0.05em] text-[#080808]">
+                Client & Partner Logos
+              </span>
+            </div>
+
+            {/* Text Size Selector */}
+            <div>
+              <label className="text-[10px] font-medium uppercase tracking-[0.05em] text-[#5a5a5a] block mb-1">
+                Text Size
+              </label>
+              <div className="grid grid-cols-3 gap-1">
+                {(['small', 'medium', 'large'] as const).map((s) => (
+                  <button
+                    key={s}
+                    type="button"
+                    onClick={() =>
+                      useBuilderStore.setState((state) => ({
+                        config: {
+                          ...state.config,
+                          clients: {
+                            ...(state.config.clients || { items: [] }),
+                            fontSize: s,
+                          },
+                        },
+                      }))
+                    }
+                    className={`py-1 text-xs rounded-[4px] border font-medium capitalize transition-all cursor-pointer ${
+                      (config.clients?.fontSize || 'medium') === s
+                        ? 'bg-[#080808] text-white border-[#080808] shadow-2xs font-semibold'
+                        : 'bg-white text-[#5a5a5a] border-[#d8d8d8] hover:bg-[#f5f5f5] hover:text-[#080808]'
+                    }`}
+                  >
+                    {s}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Layout Style */}
+            <div>
+              <label className="text-[10px] font-medium uppercase tracking-[0.05em] text-[#5a5a5a] block mb-1">
+                Display Mode
+              </label>
+              <div className="grid grid-cols-2 gap-1">
+                {[
+                  { id: 'marquee', label: 'Marquee Ticker' },
+                  { id: 'grid', label: 'Static Row / Grid' },
+                ].map((mode) => (
+                  <button
+                    key={mode.id}
+                    type="button"
+                    onClick={() =>
+                      useBuilderStore.setState((state) => ({
+                        config: {
+                          ...state.config,
+                          clients: {
+                            ...(state.config.clients || { items: [] }),
+                            layout: mode.id as 'marquee' | 'grid',
+                          },
+                        },
+                      }))
+                    }
+                    className={`py-1 text-xs rounded-[4px] border font-medium transition-all cursor-pointer ${
+                      (config.clients?.layout || 'marquee') === mode.id
+                        ? 'bg-[#080808] text-white border-[#080808] shadow-2xs font-semibold'
+                        : 'bg-white text-[#5a5a5a] border-[#d8d8d8] hover:bg-[#f5f5f5] hover:text-[#080808]'
+                    }`}
+                  >
+                    {mode.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Direction & Speed Controls (Shown for Marquee) */}
+            {(config.clients?.layout || 'marquee') === 'marquee' && (
+              <div className="p-2.5 bg-[#fafafa] rounded-[6px] border border-[#e8e8e8] space-y-2.5">
+                {/* Movement Direction */}
+                <div>
+                  <div className="flex items-center justify-between mb-1">
+                    <label className="text-[10px] font-medium uppercase tracking-[0.05em] text-[#5a5a5a]">
+                      Movement Direction
+                    </label>
+                    <span className="text-[10px] font-mono text-[#898989]">
+                      {(config.clients?.direction || 'left') === 'left' ? 'Left ←' : 'Right →'}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-2 gap-1">
+                    {[
+                      { id: 'left', label: 'Left', icon: <ArrowLeft className="w-3 h-3" /> },
+                      { id: 'right', label: 'Right', icon: <ArrowRight className="w-3 h-3" /> },
+                    ].map((dir) => (
+                      <button
+                        key={dir.id}
+                        type="button"
+                        onClick={() =>
+                          useBuilderStore.setState((state) => ({
+                            config: {
+                              ...state.config,
+                              clients: {
+                                ...(state.config.clients || { items: [] }),
+                                direction: dir.id as 'left' | 'right',
+                              },
+                            },
+                          }))
+                        }
+                        className={`py-1 text-xs rounded-[4px] border font-medium flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                          (config.clients?.direction || 'left') === dir.id
+                            ? 'bg-[#080808] text-white border-[#080808] shadow-2xs font-semibold'
+                            : 'bg-white text-[#5a5a5a] border-[#d8d8d8] hover:bg-[#f5f5f5] hover:text-[#080808]'
+                        }`}
+                      >
+                        {dir.icon}
+                        <span>{dir.label}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Movement Speed */}
+                <div>
+                  <div className="flex items-center justify-between mb-1">
+                    <label className="text-[10px] font-medium uppercase tracking-[0.05em] text-[#5a5a5a]">
+                      Scroll Speed
+                    </label>
+                    <span className="text-[10px] font-mono font-medium text-[#080808] bg-white px-1.5 py-0.5 rounded border border-[#d8d8d8]">
+                      {config.clients?.speed || 25}s per loop
+                    </span>
+                  </div>
+
+                  {/* Preset Pills */}
+                  <div className="grid grid-cols-3 gap-1 mb-2">
+                    {[
+                      { label: 'Slow', sec: 40 },
+                      { label: 'Normal', sec: 25 },
+                      { label: 'Fast', sec: 12 },
+                    ].map((p) => (
+                      <button
+                        key={p.label}
+                        type="button"
+                        onClick={() =>
+                          useBuilderStore.setState((state) => ({
+                            config: {
+                              ...state.config,
+                              clients: {
+                                ...(state.config.clients || { items: [] }),
+                                speed: p.sec,
+                              },
+                            },
+                          }))
+                        }
+                        className={`py-0.5 text-[10px] rounded-[4px] border font-medium transition-all cursor-pointer ${
+                          (config.clients?.speed || 25) === p.sec
+                            ? 'bg-[#080808] text-white border-[#080808] font-semibold'
+                            : 'bg-white text-[#5a5a5a] border-[#d8d8d8] hover:bg-[#f5f5f5] hover:text-[#080808]'
+                        }`}
+                      >
+                        {p.label} ({p.sec}s)
+                      </button>
+                    ))}
+                  </div>
+
+                  {/* Fine-grain Slider */}
+                  <div className="flex items-center gap-2">
+                    <span className="text-[9px] text-[#898989] shrink-0 font-medium">Fast (5s)</span>
+                    <input
+                      type="range"
+                      min={5}
+                      max={60}
+                      step={1}
+                      value={config.clients?.speed || 25}
+                      onChange={(e) => {
+                        const val = Number(e.target.value);
+                        useBuilderStore.setState((state) => ({
+                          config: {
+                            ...state.config,
+                            clients: {
+                              ...(state.config.clients || { items: [] }),
+                              speed: val,
+                            },
+                          },
+                        }));
+                      }}
+                      className="flex-1 accent-[#080808] cursor-pointer"
+                    />
+                    <span className="text-[9px] text-[#898989] shrink-0 font-medium">Slow (60s)</span>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Grayscale / Monochrome Filter */}
+            <div>
+              <label className="text-[10px] font-medium uppercase tracking-[0.05em] text-[#5a5a5a] block mb-1">
+                Logo Styling
+              </label>
+              <div className="grid grid-cols-2 gap-1">
+                {[
+                  { value: true, label: 'Monochrome (Subtle)' },
+                  { value: false, label: 'Full Color' },
+                ].map((opt) => (
+                  <button
+                    key={String(opt.value)}
+                    type="button"
+                    onClick={() =>
+                      useBuilderStore.setState((state) => ({
+                        config: {
+                          ...state.config,
+                          clients: {
+                            ...(state.config.clients || { items: [] }),
+                            grayscale: opt.value,
+                          },
+                        },
+                      }))
+                    }
+                    className={`py-1 text-[11px] rounded-[4px] border font-medium transition-all cursor-pointer ${
+                      (config.clients?.grayscale ?? true) === opt.value
+                        ? 'bg-[#080808] text-white border-[#080808] shadow-2xs font-semibold'
+                        : 'bg-white text-[#5a5a5a] border-[#d8d8d8] hover:bg-[#f5f5f5] hover:text-[#080808]'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Badge Text */}
+            <div>
+              <label className="text-[10px] font-medium uppercase tracking-[0.05em] text-[#5a5a5a] block mb-1">
+                Badge Pill (Optional)
+              </label>
+              <input
+                type="text"
+                value={config.clients?.badge || ''}
+                onChange={(e) =>
+                  useBuilderStore.setState((s) => ({
+                    config: {
+                      ...s.config,
+                      clients: {
+                        ...(s.config.clients || { items: [] }),
+                        badge: e.target.value,
+                      },
+                    },
+                  }))
+                }
+                placeholder="e.g. Trusted Partners"
+                className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2.5 py-1.5 text-xs text-[#080808] focus:outline-none focus:border-[#080808]"
+              />
+            </div>
+
+            {/* Title / Heading */}
+            <div>
+              <label className="text-[10px] font-medium uppercase tracking-[0.05em] text-[#5a5a5a] block mb-1">
+                Section Title
+              </label>
+              <input
+                type="text"
+                value={config.clients?.title || ''}
+                onChange={(e) =>
+                  useBuilderStore.setState((s) => ({
+                    config: {
+                      ...s.config,
+                      clients: {
+                        ...(s.config.clients || { items: [] }),
+                        title: e.target.value,
+                      },
+                    },
+                  }))
+                }
+                placeholder="You'll be in good company"
+                className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2.5 py-1.5 text-xs text-[#080808] focus:outline-none focus:border-[#080808]"
+              />
+            </div>
+
+            {/* Subtitle */}
+            <div>
+              <label className="text-[10px] font-medium uppercase tracking-[0.05em] text-[#5a5a5a] block mb-1">
+                Subtitle Note (Optional)
+              </label>
+              <input
+                type="text"
+                value={config.clients?.subtitle || ''}
+                onChange={(e) =>
+                  useBuilderStore.setState((s) => ({
+                    config: {
+                      ...s.config,
+                      clients: {
+                        ...(s.config.clients || { items: [] }),
+                        subtitle: e.target.value,
+                      },
+                    },
+                  }))
+                }
+                placeholder="Trusted by top tier companies"
+                className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2.5 py-1.5 text-xs text-[#080808] focus:outline-none focus:border-[#080808]"
+              />
+            </div>
+
+            {/* Logos List */}
+            <div className="pt-2 border-t border-[#f0f0f0]">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-[10px] font-semibold uppercase tracking-[0.05em] text-[#5a5a5a]">
+                  Brand Logos ({config.clients?.items?.length || 0})
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const currentItems = config.clients?.items || [];
+                    const newItem: ClientLogoItem = {
+                      id: `client-${Date.now()}`,
+                      name: 'Google',
+                      brandPreset: 'google',
+                    };
+                    useBuilderStore.setState((s) => ({
+                      config: {
+                        ...s.config,
+                        clients: {
+                          ...(s.config.clients || { items: [] }),
+                          items: [...currentItems, newItem],
+                        },
+                      },
+                    }));
+                  }}
+                  className="inline-flex items-center gap-1 text-[11px] font-medium text-[#080808] bg-[#f5f5f5] hover:bg-[#e8e8e8] px-2 py-0.5 rounded-[4px] border border-[#d8d8d8] cursor-pointer"
+                >
+                  <Plus className="w-3 h-3" /> Add Logo
+                </button>
+              </div>
+
+              <div className="space-y-2 max-h-[360px] overflow-y-auto pr-0.5">
+                {(config.clients?.items || []).map((item, idx) => (
+                  <div
+                    key={item.id || idx}
+                    className="p-2.5 bg-[#fafafa] border border-[#e8e8e8] rounded-[6px] space-y-2 relative group"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex-1">
+                        <label className="text-[9px] font-medium uppercase text-[#737373] block mb-0.5">
+                          Brand Preset
+                        </label>
+                        <select
+                          value={item.brandPreset || 'custom'}
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            const newItems = [...(config.clients?.items || [])];
+                            const defaultNames: Record<string, string> = {
+                              airbnb: 'Airbnb',
+                              google: 'Google',
+                              microsoft: 'Microsoft',
+                              spotify: 'Spotify',
+                              mailchimp: 'Mailchimp',
+                              mashable: 'Mashable',
+                              amazon: 'Amazon',
+                              slack: 'Slack',
+                              uber: 'Uber',
+                            };
+                            newItems[idx] = {
+                              ...newItems[idx],
+                              brandPreset: val,
+                              name: val !== 'custom' && defaultNames[val] ? defaultNames[val] : newItems[idx].name,
+                            };
+                            useBuilderStore.setState((s) => ({
+                              config: {
+                                ...s.config,
+                                clients: {
+                                  ...(s.config.clients || { items: [] }),
+                                  items: newItems,
+                                },
+                              },
+                            }));
+                          }}
+                          className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2 py-1 text-xs text-[#080808] focus:outline-none focus:border-[#080808]"
+                        >
+                          <option value="airbnb">Airbnb</option>
+                          <option value="google">Google</option>
+                          <option value="microsoft">Microsoft</option>
+                          <option value="spotify">Spotify</option>
+                          <option value="mailchimp">Mailchimp</option>
+                          <option value="mashable">Mashable</option>
+                          <option value="amazon">Amazon</option>
+                          <option value="slack">Slack</option>
+                          <option value="uber">Uber</option>
+                          <option value="custom">Custom (Upload / URL)</option>
+                        </select>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const newItems = (config.clients?.items || []).filter((_, i) => i !== idx);
+                          useBuilderStore.setState((s) => ({
+                            config: {
+                              ...s.config,
+                              clients: {
+                                ...(s.config.clients || { items: [] }),
+                                items: newItems,
+                              },
+                            },
+                          }));
+                        }}
+                        className="text-[#898989] hover:text-red-600 p-1 rounded transition-colors self-end"
+                        title="Delete logo"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+
+                    <div>
+                      <label className="text-[9px] font-medium uppercase text-[#737373] block mb-0.5">
+                        Brand / Company Name
+                      </label>
+                      <input
+                        type="text"
+                        value={item.name}
+                        onChange={(e) => {
+                          const newItems = [...(config.clients?.items || [])];
+                          newItems[idx] = { ...newItems[idx], name: e.target.value };
+                          useBuilderStore.setState((s) => ({
+                            config: {
+                              ...s.config,
+                              clients: {
+                                ...(s.config.clients || { items: [] }),
+                                items: newItems,
+                              },
+                            },
+                          }));
+                        }}
+                        placeholder="e.g. Airbnb"
+                        className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2 py-1 text-xs text-[#080808] focus:outline-none focus:border-[#080808]"
+                      />
+                    </div>
+
+                    {(item.brandPreset === 'custom' || item.logoUrl) && (
+                      <div>
+                        <label className="text-[9px] font-medium uppercase text-[#737373] block mb-0.5">
+                          Custom Logo Image URL
+                        </label>
+                        <input
+                          type="text"
+                          value={item.logoUrl || ''}
+                          onChange={(e) => {
+                            const newItems = [...(config.clients?.items || [])];
+                            newItems[idx] = { ...newItems[idx], logoUrl: e.target.value };
+                            useBuilderStore.setState((s) => ({
+                              config: {
+                                ...s.config,
+                                clients: {
+                                  ...(s.config.clients || { items: [] }),
+                                  items: newItems,
+                                },
+                              },
+                            }));
+                          }}
+                          placeholder="https://... (SVG / PNG)"
+                          className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2 py-1 text-xs text-[#080808] focus:outline-none focus:border-[#080808]"
+                        />
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         )}

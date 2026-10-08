@@ -16,6 +16,8 @@ import { TestimonialsSlider } from '../widgets/TestimonialsSlider';
 import { FaqWidget } from '../widgets/FaqWidget';
 import { ContactForm } from '../widgets/ContactForm';
 import { FeaturesWidget } from '../widgets/FeaturesWidget';
+import { PricingWidget } from '../widgets/PricingWidget';
+import { ClientsWidget } from '../widgets/ClientsWidget';
 
 import { getComputedTheme } from '../../lib/themeUtils';
 
@@ -45,7 +47,7 @@ export const CustomerSite: React.FC<CustomerSiteProps> = ({ config }) => {
       case 'hero-header':
         return <HeroHeader key={widget.id} brand={brand} />;
       case 'quick-actions':
-        return <QuickActions key={widget.id} contact={contact} theme={theme} />;
+        return <QuickActions key={widget.id} contact={contact} theme={theme} quickActionsConfig={config.quickActions} />;
       case 'hero-slider':
         return <HeroSlider key={widget.id} slider={heroSlider} theme={theme} whatsappPhone={contact.whatsappPhone} />;
       case 'taxi-booking':
@@ -73,11 +75,11 @@ export const CustomerSite: React.FC<CustomerSiteProps> = ({ config }) => {
       case 'gallery':
         return <GalleryWidget key={widget.id} gallery={gallery} theme={theme} />;
       case 'social-links':
-        return <SocialLinksWidget key={widget.id} socialLinks={config.socialLinks} theme={theme} />;
+        return <SocialLinksWidget key={widget.id} socialLinks={config.socialLinks} config={config.socialLinksConfig} theme={theme} />;
       case 'team-contacts':
-        return <TeamContactsWidget key={widget.id} team={team} theme={theme} />;
+        return <TeamContactsWidget key={widget.id} team={config.team} theme={theme} />;
       case 'pwa-install':
-        return <PwaInstallWidget key={widget.id} brandName={brand.name} theme={theme} />;
+        return <PwaInstallWidget key={widget.id} brandName={brand.name} config={config.pwaInstall} theme={theme} />;
       case 'faq':
         return (
           <FaqWidget
@@ -103,8 +105,24 @@ export const CustomerSite: React.FC<CustomerSiteProps> = ({ config }) => {
             featuresConfig={config.features}
           />
         );
+      case 'pricing':
+        return (
+          <PricingWidget
+            key={widget.id}
+            config={config}
+            pricingConfig={config.pricing}
+          />
+        );
+      case 'clients':
+        return (
+          <ClientsWidget
+            key={widget.id}
+            config={config.clients}
+            theme={theme}
+          />
+        );
       case 'footer':
-        return <FooterWidget key={widget.id} agency={agencyBranding} contact={contact} theme={theme} />;
+        return <FooterWidget key={widget.id} agency={agencyBranding} contact={contact} footerConfig={config.footer} brand={brand} theme={theme} />;
       default:
         return null;
     }

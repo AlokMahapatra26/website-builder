@@ -17,11 +17,15 @@ import { TestimonialsSlider } from '../widgets/TestimonialsSlider';
 import { FaqWidget } from '../widgets/FaqWidget';
 import { ContactForm } from '../widgets/ContactForm';
 import { FeaturesWidget } from '../widgets/FeaturesWidget';
+import { PricingWidget } from '../widgets/PricingWidget';
+import { ClientsWidget } from '../widgets/ClientsWidget';
 import {
   Search,
   X,
   Sparkles,
   Zap,
+  CreditCard,
+  Briefcase,
   Phone,
   Mail,
   Car,
@@ -95,6 +99,15 @@ const COMPONENT_LIBRARY: ComponentItem[] = [
     keywords: ['features', 'services', 'capabilities', 'benefits', 'grid', 'cards', 'icons', 'offerings'],
     icon: <Zap className="w-3.5 h-3.5 text-amber-500" />,
     iconBg: 'bg-amber-50/80 border-amber-200/60',
+  },
+  {
+    type: 'pricing',
+    label: 'Pricing & Plans',
+    category: 'core',
+    tag: 'Pricing',
+    keywords: ['pricing', 'plans', 'tiers', 'subscription', 'rates', 'table', 'monthly', 'annual', 'cost'],
+    icon: <CreditCard className="w-3.5 h-3.5 text-emerald-600" />,
+    iconBg: 'bg-emerald-50/80 border-emerald-200/60',
   },
   {
     type: 'taxi-booking',
@@ -184,6 +197,15 @@ const COMPONENT_LIBRARY: ComponentItem[] = [
     tag: 'FAQ',
     keywords: ['faq', 'questions', 'answers', 'help', 'support', 'terms', 'tolls', 'cancellation'],
     icon: <HelpCircle className="w-3.5 h-3.5 text-blue-600" />,
+    iconBg: 'bg-blue-50/80 border-blue-200/60',
+  },
+  {
+    type: 'clients',
+    label: 'Client & Partner Logos',
+    category: 'social',
+    tag: 'Clients',
+    keywords: ['clients', 'logos', 'partners', 'brands', 'companies', 'social proof', 'trust'],
+    icon: <Briefcase className="w-3.5 h-3.5 text-blue-600" />,
     iconBg: 'bg-blue-50/80 border-blue-200/60',
   },
   {
@@ -297,7 +319,7 @@ export const ComponentLibraryModal: React.FC<ComponentLibraryModalProps> = ({
       case 'hero-header':
         return <HeroHeader brand={brand} />;
       case 'quick-actions':
-        return <QuickActions contact={contact} theme={theme} />;
+        return <QuickActions contact={contact} theme={theme} quickActionsConfig={config.quickActions} />;
       case 'hero-slider':
         return <HeroSlider slider={heroSlider} theme={theme} whatsappPhone={contact.whatsappPhone} />;
       case 'taxi-booking':
@@ -311,19 +333,23 @@ export const ComponentLibraryModal: React.FC<ComponentLibraryModalProps> = ({
       case 'gallery':
         return <GalleryWidget gallery={gallery} theme={theme} />;
       case 'social-links':
-        return <SocialLinksWidget socialLinks={config.socialLinks} theme={theme} />;
+        return <SocialLinksWidget socialLinks={config.socialLinks} config={config.socialLinksConfig} theme={theme} />;
       case 'team-contacts':
         return <TeamContactsWidget team={team} theme={theme} />;
       case 'pwa-install':
-        return <PwaInstallWidget brandName={brand.name} theme={theme} />;
+        return <PwaInstallWidget brandName={brand.name} config={config.pwaInstall} theme={theme} />;
       case 'faq':
         return <FaqWidget theme={theme} config={config.faq} contact={contact} />;
       case 'contact-form':
         return <ContactForm config={config} formConfig={config.contactForm} />;
       case 'features':
         return <FeaturesWidget config={config} featuresConfig={config.features} />;
+      case 'pricing':
+        return <PricingWidget config={config} pricingConfig={config.pricing} />;
+      case 'clients':
+        return <ClientsWidget config={config.clients} theme={theme} />;
       case 'footer':
-        return <FooterWidget agency={agencyBranding} contact={contact} theme={theme} />;
+        return <FooterWidget agency={agencyBranding} contact={contact} footerConfig={config.footer} brand={brand} theme={theme} />;
       default:
         return null;
     }

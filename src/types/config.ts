@@ -30,6 +30,8 @@ export interface BrandConfig {
   logoBorderWidth?: number;
   logoBorderColor?: string;
   alignment?: 'center' | 'left' | 'right';
+  fontSize?: 'small' | 'medium' | 'large';
+  showAmbientGlow?: boolean;
   theme: ThemeConfig;
 }
 
@@ -99,6 +101,8 @@ export interface HeroSliderConfig {
     borderRadius: 'rounded' | 'sharp' | 'full';
     fullWidth?: boolean;
     showHeading?: boolean;
+    fontSize?: 'small' | 'medium' | 'large';
+    showCounter?: boolean;
   };
   slides: HeroSlide[];
 }
@@ -114,6 +118,16 @@ export interface GalleryItem {
   imageUrl: string;
   title: string;
   category: 'fleet' | 'destinations' | 'tours' | 'all';
+  description?: string;
+}
+
+export interface GalleryConfig {
+  badge?: string;
+  title: string;
+  subtitle: string;
+  fontSize?: 'small' | 'medium' | 'large';
+  columns?: 2 | 3 | 4;
+  items: GalleryItem[];
 }
 
 export interface TeamMember {
@@ -123,6 +137,36 @@ export interface TeamMember {
   phone: string;
   whatsapp?: string;
   avatar?: string;
+}
+
+export interface TeamConfig {
+  badge?: string;
+  title: string;
+  subtitle: string;
+  fontSize?: 'small' | 'medium' | 'large';
+  columns?: 1 | 2 | 3;
+  members: TeamMember[];
+}
+
+export interface SocialLinksSectionConfig {
+  badge?: string;
+  title?: string;
+  subtitle?: string;
+  fontSize?: 'small' | 'medium' | 'large';
+}
+
+export interface PwaInstallConfig {
+  badge?: string;
+  title?: string;
+  subtitle?: string;
+  buttonText?: string;
+  fontSize?: 'small' | 'medium' | 'large';
+}
+
+export interface FooterConfig {
+  fontSize?: 'small' | 'medium' | 'large';
+  copyrightText?: string;
+  showHelpline?: boolean;
 }
 
 export interface NavLink {
@@ -144,6 +188,7 @@ export type WidgetType =
   | 'quick-actions'
   | 'hero-slider'
   | 'features'
+  | 'pricing'
   | 'taxi-booking'
   | 'travel-booking'
   | 'contact-form'
@@ -154,7 +199,28 @@ export type WidgetType =
   | 'social-links'
   | 'team-contacts'
   | 'pwa-install'
+  | 'clients'
   | 'footer';
+
+export interface ClientLogoItem {
+  id: string;
+  name: string;
+  logoUrl?: string;
+  brandPreset?: string;
+  websiteUrl?: string;
+}
+
+export interface ClientsConfig {
+  badge?: string;
+  title?: string;
+  subtitle?: string;
+  fontSize?: 'small' | 'medium' | 'large';
+  layout?: 'marquee' | 'grid';
+  direction?: 'left' | 'right';
+  speed?: number;
+  grayscale?: boolean;
+  items: ClientLogoItem[];
+}
 
 export interface WidgetInstance {
   id: string;
@@ -181,23 +247,92 @@ export interface AppConfig {
     note: string;
   };
   heroSlider: HeroSliderConfig;
-  gallery?: {
-    title: string;
-    subtitle: string;
-    items: GalleryItem[];
-  };
-  team?: {
-    title: string;
-    subtitle: string;
-    members: TeamMember[];
-  };
+  gallery?: GalleryConfig;
+  team?: TeamConfig;
+  socialLinksConfig?: SocialLinksSectionConfig;
+  pwaInstall?: PwaInstallConfig;
+  clients?: ClientsConfig;
+  footer?: FooterConfig;
   googleReviews?: GoogleReviewsConfig;
   testimonialsSlider?: TestimonialsConfig;
   faq?: FaqConfig;
   contactForm?: ContactFormConfig;
   features?: FeaturesConfig;
+  pricing?: PricingConfig;
+  quickActions?: QuickActionsConfig;
+  taxiBooking?: TaxiBookingConfig;
+  travelBooking?: TravelBookingConfig;
   agencyBranding: AgencyBranding;
   activeWidgets: WidgetInstance[];
+}
+
+export interface TaxiBookingConfig {
+  badge?: string;
+  title?: string;
+  subtitle?: string;
+  fontSize?: 'small' | 'medium' | 'large';
+  submitButtonText?: string;
+}
+
+export interface TourPackage {
+  id: string;
+  name: string;
+  duration: string;
+  price: string;
+  badge?: string;
+}
+
+export interface TravelBookingConfig {
+  badge?: string;
+  title?: string;
+  subtitle?: string;
+  fontSize?: 'small' | 'medium' | 'large';
+  submitButtonText?: string;
+  packages: TourPackage[];
+}
+
+export interface PricingTier {
+  id: string;
+  name: string;
+  tagline?: string;
+  priceMonthly: string;
+  priceYearly?: string;
+  currency?: string;
+  billingPeriod?: string;
+  highlighted?: boolean;
+  badge?: string;
+  ctaText: string;
+  ctaUrl?: string;
+  features: string[];
+}
+
+export interface PricingConfig {
+  badge?: string;
+  title: string;
+  subtitle?: string;
+  enableBillingToggle?: boolean;
+  yearlyDiscountBadge?: string;
+  tiers: PricingTier[];
+}
+
+export interface QuickActionChannelConfig {
+  enabled?: boolean;
+  label?: string;
+  subtitle?: string;
+  badge?: string;
+}
+
+export interface QuickActionsConfig {
+  showHeading?: boolean;
+  badge?: string;
+  title?: string;
+  subtitle?: string;
+  layout?: 'cards' | 'pills' | 'compact';
+  showStatusDot?: boolean;
+  phone?: QuickActionChannelConfig;
+  whatsapp?: QuickActionChannelConfig;
+  email?: QuickActionChannelConfig;
+  maps?: QuickActionChannelConfig;
 }
 
 export interface FeatureItem {
@@ -236,6 +371,7 @@ export interface ContactFormConfig {
   badge?: string;
   title?: string;
   subtitle?: string;
+  fontSize?: 'small' | 'medium' | 'large';
   responseTimeText?: string;
   submitButtonText?: string;
   showContactInfoCard?: boolean;
@@ -293,8 +429,10 @@ export interface FaqItem {
 }
 
 export interface FaqConfig {
+  badge?: string;
   title?: string;
   subtitle?: string;
+  fontSize?: 'small' | 'medium' | 'large';
   showContactCta?: boolean;
   ctaText?: string;
   items: FaqItem[];

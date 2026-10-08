@@ -15,11 +15,15 @@ import { FooterWidget } from '../widgets/FooterWidget';
 import { NavbarWidget } from '../widgets/NavbarWidget';
 import { TestimonialsSlider } from '../widgets/TestimonialsSlider';
 import { FaqWidget } from '../widgets/FaqWidget';
+import { ContactForm } from '../widgets/ContactForm';
+import { FeaturesWidget } from '../widgets/FeaturesWidget';
 import {
   Search,
   X,
   Sparkles,
+  Zap,
   Phone,
+  Mail,
   Car,
   Compass,
   Star,
@@ -84,6 +88,15 @@ const COMPONENT_LIBRARY: ComponentItem[] = [
     iconBg: 'bg-amber-50/80 border-amber-200/60',
   },
   {
+    type: 'features',
+    label: 'Features & Capabilities',
+    category: 'core',
+    tag: 'Features',
+    keywords: ['features', 'services', 'capabilities', 'benefits', 'grid', 'cards', 'icons', 'offerings'],
+    icon: <Zap className="w-3.5 h-3.5 text-amber-500" />,
+    iconBg: 'bg-amber-50/80 border-amber-200/60',
+  },
+  {
     type: 'taxi-booking',
     label: 'Ride Booking',
     category: 'booking',
@@ -100,6 +113,15 @@ const COMPONENT_LIBRARY: ComponentItem[] = [
     keywords: ['tour', 'travel', 'holiday', 'trip', 'package', 'enquiry'],
     icon: <Compass className="w-3.5 h-3.5 text-indigo-600" />,
     iconBg: 'bg-indigo-50/80 border-indigo-200/60',
+  },
+  {
+    type: 'contact-form',
+    label: 'Contact & Enquiry Form',
+    category: 'booking',
+    tag: 'Enquiry',
+    keywords: ['contact', 'enquiry', 'form', 'inquiry', 'message', 'quote', 'support', 'help', 'whatsapp'],
+    icon: <Mail className="w-3.5 h-3.5 text-rose-600" />,
+    iconBg: 'bg-rose-50/80 border-rose-200/60',
   },
   {
     type: 'google-reviews',
@@ -296,6 +318,10 @@ export const ComponentLibraryModal: React.FC<ComponentLibraryModalProps> = ({
         return <PwaInstallWidget brandName={brand.name} theme={theme} />;
       case 'faq':
         return <FaqWidget theme={theme} config={config.faq} contact={contact} />;
+      case 'contact-form':
+        return <ContactForm config={config} formConfig={config.contactForm} />;
+      case 'features':
+        return <FeaturesWidget config={config} featuresConfig={config.features} />;
       case 'footer':
         return <FooterWidget agency={agencyBranding} contact={contact} theme={theme} />;
       default:

@@ -21,6 +21,7 @@ import {
   Image as ImageIcon,
   Share2,
   Smartphone,
+  Mail,
   CheckCircle,
   Menu,
   Sun,
@@ -88,6 +89,8 @@ const getWidgetMeta = (type: WidgetType) => {
       return { label: 'Add to Home Screen Card', icon: <Smartphone className="w-3.5 h-3.5 text-slate-700" /> };
     case 'faq':
       return { label: 'FAQ & Help Center', icon: <HelpCircle className="w-3.5 h-3.5 text-blue-600" /> };
+    case 'contact-form':
+      return { label: 'Contact & Enquiry Form', icon: <Mail className="w-3.5 h-3.5 text-rose-600" /> };
     case 'footer':
       return { label: 'Footer & Attribution', icon: <Building2 className="w-3.5 h-3.5 text-slate-500" /> };
     default:

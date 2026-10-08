@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useBuilderStore } from '../../store/useBuilderStore';
-import { HeroSlide, Vehicle, GalleryItem, TeamMember, SocialLink, NavLink, NavbarConfig, TestimonialItem, FaqItem } from '../../types/config';
+import { HeroSlide, Vehicle, GalleryItem, TeamMember, SocialLink, NavLink, NavbarConfig, TestimonialItem, FaqItem, ContactFormConfig, FormFieldItem, FeaturesConfig, FeatureItem } from '../../types/config';
 import { SocialIcon, AVAILABLE_SOCIAL_ICONS } from '../widgets/SocialIcon';
 import {
   Sliders,
@@ -20,13 +20,29 @@ import {
   ChevronDown,
   ChevronUp,
   Menu,
+  Zap,
+  Layers,
+  ShieldCheck,
+  Globe,
+  Cpu,
+  BarChart,
+  Smartphone,
+  Clock,
+  CheckCircle,
+  Heart,
+  Settings,
+  Lock,
 } from 'lucide-react';
+import { FEATURE_ICON_MAP } from '../widgets/FeaturesWidget';
 
 export const RightInspector: React.FC = () => {
   const { config, selectedWidgetId, updateBrand, updateContact, updateSocialLinks } = useBuilderStore();
   const [expandedSlideIndex, setExpandedSlideIndex] = useState<number | null>(0);
   const [expandedTestimonialIndex, setExpandedTestimonialIndex] = useState<number | null>(0);
   const [expandedFaqIndex, setExpandedFaqIndex] = useState<number | null>(0);
+  const [expandedFieldIndex, setExpandedFieldIndex] = useState<number | null>(null);
+  const [expandedFeatureIndex, setExpandedFeatureIndex] = useState<number | null>(0);
+  const [iconPickerOpenIndex, setIconPickerOpenIndex] = useState<number | null>(null);
 
   const selectedWidget = config.activeWidgets.find((w) => w.id === selectedWidgetId);
 
@@ -173,6 +189,179 @@ export const RightInspector: React.FC = () => {
     const [moved] = updated.splice(index, 1);
     updated.splice(targetIndex, 0, moved);
     updateSocialLinks(updated);
+  };
+
+  // --- CONTACT FORM HELPERS ---
+  const defaultContactFields: FormFieldItem[] = [
+    { id: 'f-name', label: 'Full Name', type: 'text', placeholder: 'e.g. John Doe', required: true, halfWidth: true },
+    { id: 'f-phone', label: 'Phone / WhatsApp', type: 'tel', placeholder: '+1 (555) 000-0000', required: true, halfWidth: true },
+    { id: 'f-msg', label: 'Message / Notes', type: 'textarea', placeholder: 'Share your travel requirements or questions...', required: false, halfWidth: false },
+  ];
+
+  const contactFormConfig: ContactFormConfig = config.contactForm || {
+    badge: 'Quick Enquiry',
+    title: 'Get in Touch',
+    subtitle: 'Send an enquiry and we will respond immediately on WhatsApp.',
+    responseTimeText: 'Instant WhatsApp reply',
+    submitButtonText: 'Send Enquiry via WhatsApp',
+    showContactInfoCard: false,
+    directWhatsApp: true,
+    privacyText: 'Your details are strictly confidential.',
+    fields: defaultContactFields,
+    topics: [],
+    quickPrompts: [],
+  };
+
+  const updateContactFormSettings = (patch: Partial<ContactFormConfig>) => {
+    useBuilderStore.setState((s) => ({
+      config: {
+        ...s.config,
+        contactForm: {
+          ...(s.config.contactForm || contactFormConfig),
+          ...patch,
+        },
+      },
+    }));
+  };
+
+  const currentFormFields = contactFormConfig.fields && contactFormConfig.fields.length > 0
+    ? contactFormConfig.fields
+    : defaultContactFields;
+
+  const updateFormField = (index: number, patch: Partial<FormFieldItem>) => {
+    const updated = [...currentFormFields];
+    updated[index] = { ...updated[index], ...patch };
+    updateContactFormSettings({ fields: updated });
+  };
+
+  const addFormField = (preset?: Partial<FormFieldItem>) => {
+    const newField: FormFieldItem = {
+      id: `field-${Date.now().toString(36)}`,
+      label: preset?.label || 'New Field',
+      type: preset?.type || 'text',
+      placeholder: preset?.placeholder || '',
+      required: preset?.required ?? false,
+      halfWidth: preset?.halfWidth ?? false,
+      options: preset?.options,
+    };
+    const updated = [...currentFormFields, newField];
+    updateContactFormSettings({ fields: updated });
+    setExpandedFieldIndex(updated.length - 1);
+  };
+
+  const removeFormField = (index: number) => {
+    if (currentFormFields.length <= 1) {
+      alert('Form must have at least one field.');
+      return;
+    }
+    const updated = currentFormFields.filter((_, i) => i !== index);
+    updateContactFormSettings({ fields: updated });
+    if (expandedFieldIndex === index) setExpandedFieldIndex(null);
+  };
+
+  const moveFormField = (index: number, direction: 'up' | 'down') => {
+    const targetIdx = direction === 'up' ? index - 1 : index + 1;
+    if (targetIdx < 0 || targetIdx >= currentFormFields.length) return;
+    const updated = [...currentFormFields];
+    const temp = updated[index];
+    updated[index] = updated[targetIdx];
+    updated[targetIdx] = temp;
+    updateContactFormSettings({ fields: updated });
+    setExpandedFieldIndex(targetIdx);
+  };
+
+  // --- FEATURES HELPERS ---
+  const defaultFeaturesConfig: FeaturesConfig = {
+    badge: 'Features & Capabilities',
+    title: 'Engineered for Scale & Reliability',
+    subtitle: 'Everything you need to deliver high-quality digital experiences with zero friction.',
+    columns: 3,
+    align: 'center',
+    cardStyle: 'bordered',
+    items: [
+      {
+        id: 'feat-1',
+        icon: 'Zap',
+        title: 'Ultra-Fast Performance',
+        description: 'Optimized for instant page loads and seamless real-time interactions across all devices.',
+        badge: 'Fast',
+        linkText: 'Explore performance',
+        linkUrl: '#',
+      },
+      {
+        id: 'feat-2',
+        icon: 'ShieldCheck',
+        title: 'Enterprise Security',
+        description: 'Built-in protection, end-to-end encryption, and rigorous safety standards for total peace of mind.',
+        linkText: 'Learn about security',
+        linkUrl: '#',
+      },
+      {
+        id: 'feat-3',
+        icon: 'Layers',
+        title: 'Modular & Scalable',
+        description: 'Easily customize, rearrange, and scale your sections with flexible modular components.',
+        badge: 'Flexible',
+        linkText: 'View architecture',
+        linkUrl: '#',
+      },
+    ],
+  };
+
+  const featuresConfig: FeaturesConfig = config.features || defaultFeaturesConfig;
+
+  const updateFeaturesSettings = (patch: Partial<FeaturesConfig>) => {
+    useBuilderStore.setState((s) => ({
+      config: {
+        ...s.config,
+        features: {
+          ...(s.config.features || defaultFeaturesConfig),
+          ...patch,
+        },
+      },
+    }));
+  };
+
+  const updateFeatureItem = (index: number, patch: Partial<FeatureItem>) => {
+    const updated = [...(featuresConfig.items || [])];
+    updated[index] = { ...updated[index], ...patch };
+    updateFeaturesSettings({ items: updated });
+  };
+
+  const addFeatureItem = () => {
+    const newItem: FeatureItem = {
+      id: `feat-${Date.now().toString(36)}`,
+      icon: 'Zap',
+      title: 'New Feature',
+      description: 'Describe the key value or capability offered here.',
+      linkText: 'Learn more',
+      linkUrl: '#',
+    };
+    const updated = [...(featuresConfig.items || []), newItem];
+    updateFeaturesSettings({ items: updated });
+    setExpandedFeatureIndex(updated.length - 1);
+  };
+
+  const removeFeatureItem = (index: number) => {
+    if ((featuresConfig.items || []).length <= 1) {
+      alert('Must have at least one feature.');
+      return;
+    }
+    const updated = featuresConfig.items.filter((_, i) => i !== index);
+    updateFeaturesSettings({ items: updated });
+    if (expandedFeatureIndex === index) setExpandedFeatureIndex(null);
+  };
+
+  const moveFeatureItem = (index: number, direction: 'up' | 'down') => {
+    const items = featuresConfig.items || [];
+    const targetIdx = direction === 'up' ? index - 1 : index + 1;
+    if (targetIdx < 0 || targetIdx >= items.length) return;
+    const updated = [...items];
+    const temp = updated[index];
+    updated[index] = updated[targetIdx];
+    updated[targetIdx] = temp;
+    updateFeaturesSettings({ items: updated });
+    setExpandedFeatureIndex(targetIdx);
   };
 
   return (
@@ -2023,6 +2212,672 @@ export const RightInspector: React.FC = () => {
                     )}
                   </div>
                 ))}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ========================================================================= */}
+        {/* CONTACT / ENQUIRY FORM INSPECTOR */}
+        {/* ========================================================================= */}
+        {selectedWidget.type === 'contact-form' && (
+          <div className="space-y-3.5">
+            {/* DYNAMIC FORM FIELDS MANAGER */}
+            <div className="space-y-2.5 bg-white p-3 rounded-[8px] border border-[#d8d8d8] shadow-2xs">
+              <div className="flex items-center justify-between">
+                <div>
+                  <span className="text-[11px] font-semibold uppercase tracking-[0.05em] text-[#080808] block">
+                    Form Input Fields ({currentFormFields.length})
+                  </span>
+                  <span className="text-[11px] text-[#898989] block">
+                    Add custom fields & choose data types
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => addFormField()}
+                  className="px-2.5 py-1 bg-[#080808] text-white rounded-[4px] text-[11px] font-medium hover:bg-black flex items-center gap-1 transition-colors cursor-pointer"
+                >
+                  <Plus className="w-3.5 h-3.5" /> Add Field
+                </button>
+              </div>
+
+              {/* Quick Add Presets */}
+              <div className="flex flex-wrap items-center gap-1.5 pt-1.5 border-t border-[#f0f0f0]">
+                <span className="text-[10px] text-[#898989] font-medium">Quick add:</span>
+                <button
+                  type="button"
+                  onClick={() => addFormField({ label: 'Email', type: 'email', placeholder: 'name@example.com', halfWidth: true })}
+                  className="px-2 py-0.5 bg-[#f5f5f5] hover:bg-[#e8e8e8] text-[#363636] rounded text-[10px] font-medium transition-colors cursor-pointer"
+                >
+                  + Email
+                </button>
+                <button
+                  type="button"
+                  onClick={() => addFormField({ label: 'Date', type: 'date', halfWidth: true })}
+                  className="px-2 py-0.5 bg-[#f5f5f5] hover:bg-[#e8e8e8] text-[#363636] rounded text-[10px] font-medium transition-colors cursor-pointer"
+                >
+                  + Date
+                </button>
+                <button
+                  type="button"
+                  onClick={() => addFormField({ label: 'Number of Guests', type: 'number', placeholder: 'e.g. 2', halfWidth: true })}
+                  className="px-2 py-0.5 bg-[#f5f5f5] hover:bg-[#e8e8e8] text-[#363636] rounded text-[10px] font-medium transition-colors cursor-pointer"
+                >
+                  + Number
+                </button>
+                <button
+                  type="button"
+                  onClick={() => addFormField({ label: 'Trip Type', type: 'select', options: ['One Way', 'Round Trip', 'Airport Transfer', 'Hourly Rental'], halfWidth: true })}
+                  className="px-2 py-0.5 bg-[#f5f5f5] hover:bg-[#e8e8e8] text-[#363636] rounded text-[10px] font-medium transition-colors cursor-pointer"
+                >
+                  + Dropdown
+                </button>
+              </div>
+
+              {/* Form Fields List */}
+              <div className="space-y-2 pt-1">
+                {currentFormFields.map((field, idx) => {
+                  const isExpanded = expandedFieldIndex === idx;
+                  return (
+                    <div
+                      key={field.id}
+                      className="border border-[#d8d8d8] rounded-[6px] overflow-hidden bg-white shadow-2xs"
+                    >
+                      {/* Field Card Header */}
+                      <div className="flex items-center justify-between p-2 bg-[#fcfcfc] border-b border-[#f0f0f0]">
+                        <div
+                          className="flex items-center gap-2 cursor-pointer flex-1 min-w-0"
+                          onClick={() => setExpandedFieldIndex(isExpanded ? null : idx)}
+                        >
+                          <span className="w-5 h-5 rounded-[4px] bg-[#f0f0f0] text-[#5a5a5a] text-[10px] font-bold flex items-center justify-center shrink-0">
+                            {idx + 1}
+                          </span>
+                          <span className="font-semibold text-xs text-[#080808] truncate">
+                            {field.label || 'Untitled Field'}
+                          </span>
+                          <span className="px-1.5 py-0.2 rounded bg-slate-100 text-slate-700 font-mono text-[9px] uppercase font-semibold shrink-0">
+                            {field.type}
+                          </span>
+                          {field.required && (
+                            <span className="text-rose-500 font-bold text-xs shrink-0">*</span>
+                          )}
+                        </div>
+
+                        <div className="flex items-center gap-0.5 shrink-0 ml-1">
+                          <button
+                            type="button"
+                            disabled={idx === 0}
+                            onClick={() => moveFormField(idx, 'up')}
+                            className="p-1 text-[#898989] hover:text-[#080808] disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
+                            title="Move Up"
+                          >
+                            <ChevronUp className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            disabled={idx === currentFormFields.length - 1}
+                            onClick={() => moveFormField(idx, 'down')}
+                            className="p-1 text-[#898989] hover:text-[#080808] disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
+                            title="Move Down"
+                          >
+                            <ChevronDown className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => removeFormField(idx)}
+                            className="p-1 text-[#898989] hover:text-[#ff3b30] hover:bg-rose-50 rounded transition-colors cursor-pointer"
+                            title="Delete Field"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setExpandedFieldIndex(isExpanded ? null : idx)}
+                            className="p-1 text-[#898989] hover:text-[#080808] cursor-pointer"
+                          >
+                            {isExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* Field Card Body / Editor */}
+                      {isExpanded && (
+                        <div className="p-2.5 space-y-2.5 bg-white text-xs">
+                          {/* Field Label */}
+                          <div>
+                            <label className="text-[10px] font-medium uppercase tracking-[0.05em] text-[#5a5a5a] block mb-1">
+                              Field Label
+                            </label>
+                            <input
+                              type="text"
+                              value={field.label}
+                              onChange={(e) => updateFormField(idx, { label: e.target.value })}
+                              placeholder="e.g. Destination, Pickup Date, Guests..."
+                              className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2.5 py-1.5 text-xs text-[#080808] focus:outline-none focus:border-[#080808]"
+                            />
+                          </div>
+
+                          {/* Data Type Selector */}
+                          <div>
+                            <label className="text-[10px] font-medium uppercase tracking-[0.05em] text-[#5a5a5a] block mb-1">
+                              Data Type
+                            </label>
+                            <select
+                              value={field.type}
+                              onChange={(e) => updateFormField(idx, { type: e.target.value as any })}
+                              className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2.5 py-1.5 text-xs text-[#080808] font-medium focus:outline-none focus:border-[#080808] cursor-pointer"
+                            >
+                              <option value="text">Text (Single-line)</option>
+                              <option value="tel">Phone / Mobile (Tel)</option>
+                              <option value="number">Number (Numeric)</option>
+                              <option value="email">Email address</option>
+                              <option value="date">Date picker</option>
+                              <option value="time">Time picker</option>
+                              <option value="select">Dropdown menu</option>
+                              <option value="textarea">Multiline text / Notes</option>
+                            </select>
+                          </div>
+
+                          {/* Placeholder */}
+                          <div>
+                            <label className="text-[10px] font-medium uppercase tracking-[0.05em] text-[#5a5a5a] block mb-1">
+                              Placeholder Text
+                            </label>
+                            <input
+                              type="text"
+                              value={field.placeholder || ''}
+                              onChange={(e) => updateFormField(idx, { placeholder: e.target.value })}
+                              placeholder="e.g. Enter details..."
+                              className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2.5 py-1.5 text-xs text-[#080808] focus:outline-none focus:border-[#080808]"
+                            />
+                          </div>
+
+                          {/* If select: Options */}
+                          {field.type === 'select' && (
+                            <div>
+                              <label className="text-[10px] font-medium uppercase tracking-[0.05em] text-[#5a5a5a] block mb-1">
+                                Dropdown Options (Comma separated)
+                              </label>
+                              <input
+                                type="text"
+                                value={(field.options || []).join(', ')}
+                                onChange={(e) => {
+                                  const opts = e.target.value
+                                    .split(',')
+                                    .map((s) => s.trim())
+                                    .filter(Boolean);
+                                  updateFormField(idx, { options: opts });
+                                }}
+                                placeholder="e.g. Sedan, SUV, Luxury Cab"
+                                className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2.5 py-1.5 text-xs text-[#080808] focus:outline-none focus:border-[#080808]"
+                              />
+                            </div>
+                          )}
+
+                          {/* Toggles: Required & Half-width */}
+                          <div className="grid grid-cols-2 gap-2 pt-1 border-t border-[#f0f0f0]">
+                            <label className="flex items-center gap-2 cursor-pointer">
+                              <input
+                                type="checkbox"
+                                checked={field.required ?? false}
+                                onChange={(e) => updateFormField(idx, { required: e.target.checked })}
+                                className="w-4 h-4 accent-[#080808] rounded-[2px] cursor-pointer"
+                              />
+                              <span className="text-xs font-medium text-[#363636]">Required Field</span>
+                            </label>
+
+                            <label className="flex items-center gap-2 cursor-pointer">
+                              <input
+                                type="checkbox"
+                                checked={field.halfWidth ?? false}
+                                onChange={(e) => updateFormField(idx, { halfWidth: e.target.checked })}
+                                className="w-4 h-4 accent-[#080808] rounded-[2px] cursor-pointer"
+                              />
+                              <span className="text-xs font-medium text-[#363636]">Half Width (50%)</span>
+                            </label>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Header & Typography */}
+            <div className="space-y-2.5 bg-white p-3 rounded-[8px] border border-[#d8d8d8] shadow-2xs">
+              <span className="text-[11px] font-semibold uppercase tracking-[0.05em] text-[#080808] block">
+                Header & Typography
+              </span>
+
+              <div>
+                <label className="text-[10px] font-medium uppercase tracking-[0.05em] text-[#5a5a5a] block mb-1">
+                  Status Badge Text
+                </label>
+                <input
+                  type="text"
+                  value={contactFormConfig.badge || ''}
+                  onChange={(e) => updateContactFormSettings({ badge: e.target.value })}
+                  placeholder="e.g. Quick Enquiry"
+                  className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2.5 py-1.5 text-xs text-[#080808] focus:outline-none focus:border-[#080808]"
+                />
+              </div>
+
+              <div>
+                <label className="text-[10px] font-medium uppercase tracking-[0.05em] text-[#5a5a5a] block mb-1">
+                  Main Title
+                </label>
+                <input
+                  type="text"
+                  value={contactFormConfig.title || ''}
+                  onChange={(e) => updateContactFormSettings({ title: e.target.value })}
+                  placeholder="e.g. Get in Touch"
+                  className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2.5 py-1.5 text-xs text-[#080808] focus:outline-none focus:border-[#080808]"
+                />
+              </div>
+
+              <div>
+                <label className="text-[10px] font-medium uppercase tracking-[0.05em] text-[#5a5a5a] block mb-1">
+                  Subtitle Description
+                </label>
+                <textarea
+                  rows={2}
+                  value={contactFormConfig.subtitle || ''}
+                  onChange={(e) => updateContactFormSettings({ subtitle: e.target.value })}
+                  placeholder="Short description note..."
+                  className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2.5 py-1.5 text-xs text-[#080808] focus:outline-none focus:border-[#080808] leading-relaxed resize-none"
+                />
+              </div>
+
+              <div>
+                <label className="text-[10px] font-medium uppercase tracking-[0.05em] text-[#5a5a5a] block mb-1">
+                  Response Time Indicator
+                </label>
+                <input
+                  type="text"
+                  value={contactFormConfig.responseTimeText || ''}
+                  onChange={(e) => updateContactFormSettings({ responseTimeText: e.target.value })}
+                  placeholder="e.g. Instant WhatsApp reply"
+                  className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2.5 py-1.5 text-xs text-[#080808] focus:outline-none focus:border-[#080808]"
+                />
+              </div>
+            </div>
+
+            {/* Submission & Conversion Settings */}
+            <div className="space-y-2.5 bg-white p-3 rounded-[8px] border border-[#d8d8d8] shadow-2xs">
+              <span className="text-[11px] font-semibold uppercase tracking-[0.05em] text-[#080808] block">
+                Submission & Conversion
+              </span>
+
+              <div>
+                <label className="text-[10px] font-medium uppercase tracking-[0.05em] text-[#5a5a5a] block mb-1">
+                  Submit Button Label
+                </label>
+                <input
+                  type="text"
+                  value={contactFormConfig.submitButtonText || ''}
+                  onChange={(e) => updateContactFormSettings({ submitButtonText: e.target.value })}
+                  placeholder="e.g. Send Enquiry via WhatsApp"
+                  className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2.5 py-1.5 text-xs text-[#080808] focus:outline-none focus:border-[#080808]"
+                />
+              </div>
+
+              <div className="flex items-center justify-between pt-1">
+                <div>
+                  <span className="text-[#363636] font-medium block text-xs">Direct WhatsApp Routing</span>
+                  <span className="text-[11px] text-[#898989]">Auto-launch formatted chat on submission</span>
+                </div>
+                <input
+                  type="checkbox"
+                  checked={contactFormConfig.directWhatsApp !== false}
+                  onChange={(e) => updateContactFormSettings({ directWhatsApp: e.target.checked })}
+                  className="w-4 h-4 accent-[#080808] cursor-pointer rounded-[2px]"
+                />
+              </div>
+
+              <div className="flex items-center justify-between pt-1 border-t border-[#f0f0f0]">
+                <div>
+                  <span className="text-[#363636] font-medium block text-xs">Show Contact Details Card</span>
+                  <span className="text-[11px] text-[#898989]">Display hotline, address & hours sidebar</span>
+                </div>
+                <input
+                  type="checkbox"
+                  checked={contactFormConfig.showContactInfoCard === true}
+                  onChange={(e) => updateContactFormSettings({ showContactInfoCard: e.target.checked })}
+                  className="w-4 h-4 accent-[#080808] cursor-pointer rounded-[2px]"
+                />
+              </div>
+
+              <div className="pt-1">
+                <label className="text-[10px] font-medium uppercase tracking-[0.05em] text-[#5a5a5a] block mb-1">
+                  Privacy Note
+                </label>
+                <input
+                  type="text"
+                  value={contactFormConfig.privacyText || ''}
+                  onChange={(e) => updateContactFormSettings({ privacyText: e.target.value })}
+                  placeholder="Privacy reassurance..."
+                  className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2.5 py-1.5 text-xs text-[#080808] focus:outline-none focus:border-[#080808]"
+                />
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ========================================================================= */}
+        {/* FEATURES & CAPABILITIES INSPECTOR */}
+        {/* ========================================================================= */}
+        {selectedWidget.type === 'features' && (
+          <div className="space-y-3.5">
+            {/* Header & Layout */}
+            <div className="space-y-2.5 bg-white p-3 rounded-[8px] border border-[#d8d8d8] shadow-2xs">
+              <span className="text-[11px] font-semibold uppercase tracking-[0.05em] text-[#080808] block">
+                Section Header & Layout
+              </span>
+
+              <div>
+                <label className="text-[10px] font-medium uppercase tracking-[0.05em] text-[#5a5a5a] block mb-1">
+                  Pill Badge
+                </label>
+                <input
+                  type="text"
+                  value={featuresConfig.badge || ''}
+                  onChange={(e) => updateFeaturesSettings({ badge: e.target.value })}
+                  placeholder="e.g. Why Choose Us"
+                  className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2.5 py-1.5 text-xs text-[#080808] focus:outline-none focus:border-[#080808]"
+                />
+              </div>
+
+              <div>
+                <label className="text-[10px] font-medium uppercase tracking-[0.05em] text-[#5a5a5a] block mb-1">
+                  Section Title
+                </label>
+                <input
+                  type="text"
+                  value={featuresConfig.title || ''}
+                  onChange={(e) => updateFeaturesSettings({ title: e.target.value })}
+                  placeholder="e.g. Engineered for Scale"
+                  className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2.5 py-1.5 text-xs text-[#080808] focus:outline-none focus:border-[#080808]"
+                />
+              </div>
+
+              <div>
+                <label className="text-[10px] font-medium uppercase tracking-[0.05em] text-[#5a5a5a] block mb-1">
+                  Subtitle Description
+                </label>
+                <textarea
+                  rows={2}
+                  value={featuresConfig.subtitle || ''}
+                  onChange={(e) => updateFeaturesSettings({ subtitle: e.target.value })}
+                  placeholder="Brief context note..."
+                  className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2.5 py-1.5 text-xs text-[#080808] focus:outline-none focus:border-[#080808] leading-relaxed resize-none"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-2 pt-1 border-t border-[#f0f0f0]">
+                <div>
+                  <label className="text-[10px] font-medium uppercase tracking-[0.05em] text-[#5a5a5a] block mb-1">
+                    Columns
+                  </label>
+                  <select
+                    value={featuresConfig.columns || 3}
+                    onChange={(e) => updateFeaturesSettings({ columns: Number(e.target.value) as any })}
+                    className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2 py-1 text-xs text-[#080808] focus:outline-none focus:border-[#080808] cursor-pointer"
+                  >
+                    <option value={2}>2 Columns</option>
+                    <option value={3}>3 Columns</option>
+                    <option value={4}>4 Columns</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="text-[10px] font-medium uppercase tracking-[0.05em] text-[#5a5a5a] block mb-1">
+                    Alignment
+                  </label>
+                  <select
+                    value={featuresConfig.align || 'center'}
+                    onChange={(e) => updateFeaturesSettings({ align: e.target.value as any })}
+                    className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2 py-1 text-xs text-[#080808] focus:outline-none focus:border-[#080808] cursor-pointer"
+                  >
+                    <option value="center">Centered</option>
+                    <option value="left">Left Aligned</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            {/* Features Items Manager */}
+            <div className="space-y-2.5 bg-white p-3 rounded-[8px] border border-[#d8d8d8] shadow-2xs">
+              <div className="flex items-center justify-between">
+                <div>
+                  <span className="text-[11px] font-semibold uppercase tracking-[0.05em] text-[#080808] block">
+                    Features ({featuresConfig.items?.length || 0})
+                  </span>
+                  <span className="text-[11px] text-[#898989] block">
+                    Cards displayed in the grid
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={addFeatureItem}
+                  className="px-2.5 py-1 bg-[#080808] text-white rounded-[4px] text-[11px] font-medium hover:bg-black flex items-center gap-1 transition-colors cursor-pointer"
+                >
+                  <Plus className="w-3.5 h-3.5" /> Add Feature
+                </button>
+              </div>
+
+              {/* Items List */}
+              <div className="space-y-2 pt-1">
+                {(featuresConfig.items || []).map((item, idx) => {
+                  const isExpanded = expandedFeatureIndex === idx;
+
+                  return (
+                    <div
+                      key={item.id}
+                      className="border border-[#d8d8d8] rounded-[6px] overflow-hidden bg-white shadow-2xs"
+                    >
+                      {/* Item Header */}
+                      <div className="flex items-center justify-between p-2 bg-[#fcfcfc] border-b border-[#f0f0f0]">
+                        <div
+                          className="flex items-center gap-2 cursor-pointer flex-1 min-w-0"
+                          onClick={() => setExpandedFeatureIndex(isExpanded ? null : idx)}
+                        >
+                          <span className="w-5 h-5 rounded-[4px] bg-[#f0f0f0] text-[#5a5a5a] text-[10px] font-bold flex items-center justify-center shrink-0">
+                            {idx + 1}
+                          </span>
+                          <span className="font-semibold text-xs text-[#080808] truncate">
+                            {item.title || 'Untitled Feature'}
+                          </span>
+                          <span className="px-1.5 py-0.2 rounded bg-amber-50 text-amber-700 font-mono text-[9px] uppercase font-semibold shrink-0">
+                            {item.icon}
+                          </span>
+                        </div>
+
+                        <div className="flex items-center gap-0.5 shrink-0 ml-1">
+                          <button
+                            type="button"
+                            disabled={idx === 0}
+                            onClick={() => moveFeatureItem(idx, 'up')}
+                            className="p-1 text-[#898989] hover:text-[#080808] disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
+                            title="Move Up"
+                          >
+                            <ChevronUp className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            disabled={idx === (featuresConfig.items || []).length - 1}
+                            onClick={() => moveFeatureItem(idx, 'down')}
+                            className="p-1 text-[#898989] hover:text-[#080808] disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
+                            title="Move Down"
+                          >
+                            <ChevronDown className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => removeFeatureItem(idx)}
+                            className="p-1 text-[#898989] hover:text-[#ff3b30] hover:bg-rose-50 rounded transition-colors cursor-pointer"
+                            title="Delete Feature"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setExpandedFeatureIndex(isExpanded ? null : idx)}
+                            className="p-1 text-[#898989] hover:text-[#080808] cursor-pointer"
+                          >
+                            {isExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* Item Body / Editor */}
+                      {isExpanded && (
+                        <div className="p-2.5 space-y-2.5 bg-white text-xs">
+                          {/* Title */}
+                          <div>
+                            <label className="text-[10px] font-medium uppercase tracking-[0.05em] text-[#5a5a5a] block mb-1">
+                              Feature Title
+                            </label>
+                            <input
+                              type="text"
+                              value={item.title}
+                              onChange={(e) => updateFeatureItem(idx, { title: e.target.value })}
+                              placeholder="e.g. Ultra-Fast Speed"
+                              className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2.5 py-1.5 text-xs text-[#080808] focus:outline-none focus:border-[#080808]"
+                            />
+                          </div>
+
+                          {/* Description */}
+                          <div>
+                            <label className="text-[10px] font-medium uppercase tracking-[0.05em] text-[#5a5a5a] block mb-1">
+                              Description
+                            </label>
+                            <textarea
+                              rows={2}
+                              value={item.description}
+                              onChange={(e) => updateFeatureItem(idx, { description: e.target.value })}
+                              placeholder="Highlight benefits and value..."
+                              className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2.5 py-1.5 text-xs text-[#080808] focus:outline-none focus:border-[#080808] leading-relaxed resize-none"
+                            />
+                          </div>
+
+                          {/* Proper Vector Icon Selector */}
+                          <div>
+                            <div className="flex items-center justify-between mb-1">
+                              <label className="text-[10px] font-medium uppercase tracking-[0.05em] text-[#5a5a5a]">
+                                Feature Icon
+                              </label>
+                              <span className="text-[10px] text-[#898989] font-mono">
+                                {item.icon || 'Zap'}
+                              </span>
+                            </div>
+
+                            {/* Current Selected Icon Trigger */}
+                            <button
+                              type="button"
+                              onClick={() => setIconPickerOpenIndex(iconPickerOpenIndex === idx ? null : idx)}
+                              className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2.5 py-1.5 flex items-center justify-between text-xs text-[#080808] hover:border-[#080808] transition-colors cursor-pointer"
+                            >
+                              <div className="flex items-center gap-2">
+                                {(() => {
+                                  const SelectedIcon = FEATURE_ICON_MAP[item.icon] || Zap;
+                                  return (
+                                    <div className="w-5 h-5 rounded-[3px] bg-slate-100 flex items-center justify-center text-[#080808]">
+                                      <SelectedIcon className="w-3.5 h-3.5" />
+                                    </div>
+                                  );
+                                })()}
+                                <span className="font-semibold text-xs text-[#080808]">
+                                  {item.icon || 'Zap'}
+                                </span>
+                              </div>
+                              <span className="text-[10px] text-[#5a5a5a] font-medium px-1.5 py-0.5 rounded bg-[#f5f5f5]">
+                                {iconPickerOpenIndex === idx ? 'Close' : 'Choose Icon'}
+                              </span>
+                            </button>
+
+                            {/* Visual Grid of Proper Vector SVG Icons */}
+                            {iconPickerOpenIndex === idx && (
+                              <div className="mt-1.5 p-2 bg-[#fcfcfc] border border-[#d8d8d8] rounded-[6px] shadow-sm animate-in fade-in duration-100">
+                                <div className="text-[9px] font-semibold text-[#898989] uppercase tracking-wider mb-1.5">
+                                  Click to Select SVG Icon ({Object.keys(FEATURE_ICON_MAP).length})
+                                </div>
+                                <div className="grid grid-cols-6 gap-1 max-h-44 overflow-y-auto scrollbar-thin p-0.5">
+                                  {Object.keys(FEATURE_ICON_MAP).map((iconName) => {
+                                    const IconComp = FEATURE_ICON_MAP[iconName];
+                                    const isSelected = (item.icon || 'Zap') === iconName;
+                                    return (
+                                      <button
+                                        key={iconName}
+                                        type="button"
+                                        onClick={() => {
+                                          updateFeatureItem(idx, { icon: iconName });
+                                          setIconPickerOpenIndex(null);
+                                        }}
+                                        title={iconName}
+                                        className={`h-7 rounded-[4px] border flex items-center justify-center transition-all cursor-pointer ${
+                                          isSelected
+                                            ? 'bg-[#080808] text-white border-[#080808] shadow-xs scale-105'
+                                            : 'bg-white text-[#363636] border-[#d8d8d8] hover:bg-slate-100 hover:text-[#080808]'
+                                        }`}
+                                      >
+                                        <IconComp className="w-3.5 h-3.5" />
+                                      </button>
+                                    );
+                                  })}
+                                </div>
+                              </div>
+                            )}
+                          </div>
+
+                          {/* Badge (Optional) */}
+                          <div>
+                            <label className="text-[10px] font-medium uppercase tracking-[0.05em] text-[#5a5a5a] block mb-1">
+                              Badge (Optional)
+                            </label>
+                            <input
+                              type="text"
+                              value={item.badge || ''}
+                              onChange={(e) => updateFeatureItem(idx, { badge: e.target.value })}
+                              placeholder="e.g. Fast, New, Pro"
+                              className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2.5 py-1.5 text-xs text-[#080808] focus:outline-none focus:border-[#080808]"
+                            />
+                          </div>
+
+                          {/* Link Text & URL */}
+                          <div className="grid grid-cols-2 gap-2 pt-1 border-t border-[#f0f0f0]">
+                            <div>
+                              <label className="text-[10px] font-medium uppercase tracking-[0.05em] text-[#5a5a5a] block mb-1">
+                                Link Label (Optional)
+                              </label>
+                              <input
+                                type="text"
+                                value={item.linkText || ''}
+                                onChange={(e) => updateFeatureItem(idx, { linkText: e.target.value })}
+                                placeholder="e.g. Learn more"
+                                className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2.5 py-1.5 text-xs text-[#080808] focus:outline-none focus:border-[#080808]"
+                              />
+                            </div>
+
+                            <div>
+                              <label className="text-[10px] font-medium uppercase tracking-[0.05em] text-[#5a5a5a] block mb-1">
+                                Link URL
+                              </label>
+                              <input
+                                type="text"
+                                value={item.linkUrl || ''}
+                                onChange={(e) => updateFeatureItem(idx, { linkUrl: e.target.value })}
+                                placeholder="e.g. # or /docs"
+                                className="w-full bg-white border border-[#d8d8d8] rounded-[4px] px-2.5 py-1.5 text-xs text-[#080808] focus:outline-none focus:border-[#080808]"
+                              />
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
               </div>
             </div>
           </div>

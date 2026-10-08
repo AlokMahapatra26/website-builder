@@ -143,8 +143,10 @@ export type WidgetType =
   | 'hero-header'
   | 'quick-actions'
   | 'hero-slider'
+  | 'features'
   | 'taxi-booking'
   | 'travel-booking'
+  | 'contact-form'
   | 'google-reviews'
   | 'testimonials-slider'
   | 'faq'
@@ -192,8 +194,56 @@ export interface AppConfig {
   googleReviews?: GoogleReviewsConfig;
   testimonialsSlider?: TestimonialsConfig;
   faq?: FaqConfig;
+  contactForm?: ContactFormConfig;
+  features?: FeaturesConfig;
   agencyBranding: AgencyBranding;
   activeWidgets: WidgetInstance[];
+}
+
+export interface FeatureItem {
+  id: string;
+  icon: string; // e.g. 'Zap', 'ShieldCheck', 'Sparkles', 'Layers', 'Globe', 'Cpu', 'BarChart', 'Clock', 'Smartphone', 'CheckCircle', 'Star', 'Heart'
+  title: string;
+  description: string;
+  badge?: string;
+  linkText?: string;
+  linkUrl?: string;
+}
+
+export interface FeaturesConfig {
+  badge?: string;
+  title: string;
+  subtitle?: string;
+  columns?: 2 | 3 | 4;
+  align?: 'left' | 'center';
+  cardStyle?: 'bordered' | 'flat' | 'gradient';
+  items: FeatureItem[];
+}
+
+export type FormFieldType = 'text' | 'tel' | 'number' | 'email' | 'date' | 'time' | 'select' | 'textarea';
+
+export interface FormFieldItem {
+  id: string;
+  label: string;
+  type: FormFieldType;
+  placeholder?: string;
+  required?: boolean;
+  options?: string[]; // for select dropdown
+  halfWidth?: boolean;
+}
+
+export interface ContactFormConfig {
+  badge?: string;
+  title?: string;
+  subtitle?: string;
+  responseTimeText?: string;
+  submitButtonText?: string;
+  showContactInfoCard?: boolean;
+  directWhatsApp?: boolean;
+  privacyText?: string;
+  fields?: FormFieldItem[];
+  topics?: string[];
+  quickPrompts?: string[];
 }
 
 export interface GoogleReviewItem {

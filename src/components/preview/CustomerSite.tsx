@@ -14,6 +14,8 @@ import { FooterWidget } from '../widgets/FooterWidget';
 import { NavbarWidget } from '../widgets/NavbarWidget';
 import { TestimonialsSlider } from '../widgets/TestimonialsSlider';
 import { FaqWidget } from '../widgets/FaqWidget';
+import { ContactForm } from '../widgets/ContactForm';
+import { FeaturesWidget } from '../widgets/FeaturesWidget';
 
 import { getComputedTheme } from '../../lib/themeUtils';
 
@@ -83,6 +85,22 @@ export const CustomerSite: React.FC<CustomerSiteProps> = ({ config }) => {
             theme={theme}
             config={config.faq}
             contact={contact}
+          />
+        );
+      case 'contact-form':
+        return (
+          <ContactForm
+            key={widget.id}
+            config={config}
+            formConfig={config.contactForm}
+          />
+        );
+      case 'features':
+        return (
+          <FeaturesWidget
+            key={widget.id}
+            config={config}
+            featuresConfig={config.features}
           />
         );
       case 'footer':

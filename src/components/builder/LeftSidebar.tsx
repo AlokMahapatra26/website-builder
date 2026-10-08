@@ -34,6 +34,11 @@ import {
   ChevronDown,
   X,
   Briefcase,
+  Video,
+  MapPin,
+  TrendingUp,
+  ListOrdered,
+  Megaphone,
 } from 'lucide-react';
 import { THEME_PRESETS, isColorDark, getContrastColor, CURATED_FONTS } from '../../lib/themeUtils';
 import {
@@ -94,6 +99,16 @@ const getWidgetMeta = (type: WidgetType) => {
       return { label: 'Contact & Enquiry Form', icon: <Mail className="w-3.5 h-3.5 text-rose-600" /> };
     case 'clients':
       return { label: 'Client & Partner Logos', icon: <Briefcase className="w-3.5 h-3.5 text-blue-600" /> };
+    case 'video-showcase':
+      return { label: 'Video Showcase / Reel', icon: <Video className="w-3.5 h-3.5 text-rose-600" /> };
+    case 'location-map':
+      return { label: 'Google Map & Location', icon: <MapPin className="w-3.5 h-3.5 text-emerald-600" /> };
+    case 'stats-counter':
+      return { label: 'Stats & Numbers Counter', icon: <TrendingUp className="w-3.5 h-3.5 text-indigo-600" /> };
+    case 'how-it-works':
+      return { label: 'How It Works (Steps)', icon: <ListOrdered className="w-3.5 h-3.5 text-amber-600" /> };
+    case 'cta-banner':
+      return { label: 'Promo & Offer CTA Banner', icon: <Megaphone className="w-3.5 h-3.5 text-rose-600" /> };
     case 'footer':
       return { label: 'Footer & Attribution', icon: <Building2 className="w-3.5 h-3.5 text-slate-500" /> };
     default:

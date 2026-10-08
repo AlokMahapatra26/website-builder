@@ -19,6 +19,11 @@ import { ContactForm } from '../widgets/ContactForm';
 import { FeaturesWidget } from '../widgets/FeaturesWidget';
 import { PricingWidget } from '../widgets/PricingWidget';
 import { ClientsWidget } from '../widgets/ClientsWidget';
+import { VideoShowcase } from '../widgets/VideoShowcase';
+import { LocationMap } from '../widgets/LocationMap';
+import { StatsCounter } from '../widgets/StatsCounter';
+import { HowItWorks } from '../widgets/HowItWorks';
+import { CtaBanner } from '../widgets/CtaBanner';
 import {
   Search,
   X,
@@ -26,6 +31,11 @@ import {
   Zap,
   CreditCard,
   Briefcase,
+  Video,
+  MapPin,
+  TrendingUp,
+  ListOrdered,
+  Megaphone,
   Phone,
   Mail,
   Car,
@@ -209,6 +219,51 @@ const COMPONENT_LIBRARY: ComponentItem[] = [
     iconBg: 'bg-blue-50/80 border-blue-200/60',
   },
   {
+    type: 'video-showcase',
+    label: 'Video Showcase & Reels',
+    category: 'media',
+    tag: 'Video',
+    keywords: ['video', 'youtube', 'vimeo', 'reel', 'player', 'showcase', 'tour', 'promo', 'trailer'],
+    icon: <Video className="w-3.5 h-3.5 text-rose-600" />,
+    iconBg: 'bg-rose-50/80 border-rose-200/60',
+  },
+  {
+    type: 'location-map',
+    label: 'Google Map & Location',
+    category: 'core',
+    tag: 'Location',
+    keywords: ['map', 'location', 'google maps', 'directions', 'address', 'office', 'hub', 'navigation'],
+    icon: <MapPin className="w-3.5 h-3.5 text-emerald-600" />,
+    iconBg: 'bg-emerald-50/80 border-emerald-200/60',
+  },
+  {
+    type: 'stats-counter',
+    label: 'Stats & Impact Counter',
+    category: 'social',
+    tag: 'Trust',
+    keywords: ['stats', 'counter', 'numbers', 'metrics', 'trips', 'rating', 'drivers', 'support'],
+    icon: <TrendingUp className="w-3.5 h-3.5 text-indigo-600" />,
+    iconBg: 'bg-indigo-50/80 border-indigo-200/60',
+  },
+  {
+    type: 'how-it-works',
+    label: 'How It Works (Process)',
+    category: 'core',
+    tag: 'Steps',
+    keywords: ['how it works', 'process', 'steps', 'timeline', 'guide', 'order', 'flow'],
+    icon: <ListOrdered className="w-3.5 h-3.5 text-amber-600" />,
+    iconBg: 'bg-amber-50/80 border-amber-200/60',
+  },
+  {
+    type: 'cta-banner',
+    label: 'Offer & Promo CTA Banner',
+    category: 'core',
+    tag: 'Conversion',
+    keywords: ['cta', 'banner', 'offer', 'discount', 'promo', 'coupon', 'timer', 'urgent', 'lead'],
+    icon: <Megaphone className="w-3.5 h-3.5 text-rose-600" />,
+    iconBg: 'bg-rose-50/80 border-rose-200/60',
+  },
+  {
     type: 'footer',
     label: 'Footer & Helpline',
     category: 'core',
@@ -348,6 +403,16 @@ export const ComponentLibraryModal: React.FC<ComponentLibraryModalProps> = ({
         return <PricingWidget config={config} pricingConfig={config.pricing} />;
       case 'clients':
         return <ClientsWidget config={config.clients} theme={theme} />;
+      case 'video-showcase':
+        return <VideoShowcase config={config.videoShowcase} theme={theme} />;
+      case 'location-map':
+        return <LocationMap config={config.locationMap} theme={theme} />;
+      case 'stats-counter':
+        return <StatsCounter config={config.statsCounter} theme={theme} />;
+      case 'how-it-works':
+        return <HowItWorks config={config.howItWorks} theme={theme} />;
+      case 'cta-banner':
+        return <CtaBanner config={config.ctaBanner} theme={theme} whatsappPhone={contact.whatsappPhone} phone={contact.primaryPhone} />;
       case 'footer':
         return <FooterWidget agency={agencyBranding} contact={contact} footerConfig={config.footer} brand={brand} theme={theme} />;
       default:

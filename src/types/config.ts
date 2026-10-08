@@ -200,7 +200,96 @@ export type WidgetType =
   | 'team-contacts'
   | 'pwa-install'
   | 'clients'
+  | 'video-showcase'
+  | 'location-map'
+  | 'stats-counter'
+  | 'how-it-works'
+  | 'cta-banner'
   | 'footer';
+
+export interface StatItem {
+  id: string;
+  value: string;
+  label: string;
+  description?: string;
+  icon?: string;
+}
+
+export interface StatsCounterConfig {
+  badge?: string;
+  title?: string;
+  subtitle?: string;
+  style?: 'cards' | 'minimal' | 'banner';
+  fontSize?: 'small' | 'medium' | 'large';
+  items: StatItem[];
+}
+
+export interface StepItem {
+  id: string;
+  stepNumber: string;
+  title: string;
+  description: string;
+  icon?: string;
+}
+
+export interface HowItWorksConfig {
+  badge?: string;
+  title?: string;
+  subtitle?: string;
+  fontSize?: 'small' | 'medium' | 'large';
+  ctaText?: string;
+  ctaUrl?: string;
+  steps: StepItem[];
+}
+
+export interface CtaBannerConfig {
+  badge?: string;
+  title?: string;
+  subtitle?: string;
+  promoCode?: string;
+  discountText?: string;
+  showTimer?: boolean;
+  timerMinutes?: number;
+  primaryButtonText?: string;
+  primaryButtonAction?: 'whatsapp' | 'call' | 'booking' | 'link';
+  primaryButtonUrl?: string;
+  secondaryButtonText?: string;
+  secondaryButtonAction?: 'call' | 'whatsapp' | 'link';
+  secondaryButtonUrl?: string;
+  style?: 'gradient' | 'glass' | 'solid';
+  fontSize?: 'small' | 'medium' | 'large';
+}
+
+export interface LocationMapConfig {
+  badge?: string;
+  title?: string;
+  subtitle?: string;
+  mapEmbedUrl: string;
+  address?: string;
+  city?: string;
+  phone?: string;
+  workingHours?: string;
+  directionsUrl?: string;
+  layout?: 'split' | 'full';
+  height?: number;
+  fontSize?: 'small' | 'medium' | 'large';
+  showInfoCard?: boolean;
+}
+
+export interface VideoShowcaseConfig {
+  badge?: string;
+  title?: string;
+  subtitle?: string;
+  videoUrl: string;
+  posterUrl?: string;
+  aspectRatio?: '16/9' | '9/16' | '4/3';
+  autoplay?: boolean;
+  loop?: boolean;
+  muted?: boolean;
+  fontSize?: 'small' | 'medium' | 'large';
+  ctaText?: string;
+  ctaUrl?: string;
+}
 
 export interface ClientLogoItem {
   id: string;
@@ -252,6 +341,11 @@ export interface AppConfig {
   socialLinksConfig?: SocialLinksSectionConfig;
   pwaInstall?: PwaInstallConfig;
   clients?: ClientsConfig;
+  videoShowcase?: VideoShowcaseConfig;
+  locationMap?: LocationMapConfig;
+  statsCounter?: StatsCounterConfig;
+  howItWorks?: HowItWorksConfig;
+  ctaBanner?: CtaBannerConfig;
   footer?: FooterConfig;
   googleReviews?: GoogleReviewsConfig;
   testimonialsSlider?: TestimonialsConfig;

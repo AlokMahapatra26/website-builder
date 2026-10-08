@@ -18,6 +18,11 @@ import { ContactForm } from '../widgets/ContactForm';
 import { FeaturesWidget } from '../widgets/FeaturesWidget';
 import { PricingWidget } from '../widgets/PricingWidget';
 import { ClientsWidget } from '../widgets/ClientsWidget';
+import { VideoShowcase } from '../widgets/VideoShowcase';
+import { LocationMap } from '../widgets/LocationMap';
+import { StatsCounter } from '../widgets/StatsCounter';
+import { HowItWorks } from '../widgets/HowItWorks';
+import { CtaBanner } from '../widgets/CtaBanner';
 
 import { getComputedTheme } from '../../lib/themeUtils';
 
@@ -119,6 +124,48 @@ export const CustomerSite: React.FC<CustomerSiteProps> = ({ config }) => {
             key={widget.id}
             config={config.clients}
             theme={theme}
+          />
+        );
+      case 'video-showcase':
+        return (
+          <VideoShowcase
+            key={widget.id}
+            config={config.videoShowcase}
+            theme={theme}
+          />
+        );
+      case 'location-map':
+        return (
+          <LocationMap
+            key={widget.id}
+            config={config.locationMap}
+            theme={theme}
+          />
+        );
+      case 'stats-counter':
+        return (
+          <StatsCounter
+            key={widget.id}
+            config={config.statsCounter}
+            theme={theme}
+          />
+        );
+      case 'how-it-works':
+        return (
+          <HowItWorks
+            key={widget.id}
+            config={config.howItWorks}
+            theme={theme}
+          />
+        );
+      case 'cta-banner':
+        return (
+          <CtaBanner
+            key={widget.id}
+            config={config.ctaBanner}
+            theme={theme}
+            whatsappPhone={contact.whatsappPhone}
+            phone={contact.primaryPhone}
           />
         );
       case 'footer':
